@@ -17,22 +17,22 @@
 <style>
 :root{--paper:#f7f2e7;--ink:#17130c;--muted:#6f675a;--rule:#17130c;--soft:#ddd2bd;--red:#a31621;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#e9e1cf;color:var(--ink);font-family:Georgia,'Times New Roman',serif}
-.phone{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--paper);padding:calc(10px + var(--safe-top)) 18px calc(86px + var(--safe-bottom));box-shadow:0 0 30px rgba(0,0,0,.12)}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+.phone{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--paper);padding:calc(8px + var(--safe-top)) clamp(14px,4.5vw,18px) calc(86px + var(--safe-bottom))}
 .toprule{border-top:4px solid var(--rule);border-bottom:1px solid var(--rule);padding:6px 0;display:flex;justify-content:space-between;font-family:Arial,sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
 .masthead{text-align:center;padding:12px 0 8px;border-bottom:3px double var(--rule)}
-.masthead h1{font-size:39px;line-height:.95;margin:0;letter-spacing:-.04em;font-weight:900}
+.masthead h1{font-size:clamp(32px,9.5vw,39px);line-height:.95;margin:0;letter-spacing:-.04em;font-weight:900}
 .masthead p{margin:6px 0 0;font-style:italic;color:var(--muted);font-size:13px}
 .sections{display:flex;gap:14px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--soft);font-family:Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;scrollbar-width:none}
 .sections::-webkit-scrollbar{display:none}.sections button{border:0;background:none;padding:0;color:var(--muted);white-space:nowrap}.sections button.active{color:var(--red)}
 .screen{display:none;animation:fade .18s ease-out}.screen.active{display:block}@keyframes fade{from{opacity:.35}to{opacity:1}}
 .kicker{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin:18px 0 6px}
-.lead h2{font-size:34px;line-height:1.02;letter-spacing:-.035em;margin:0 0 10px}
-.lead p{font-size:16px;line-height:1.45;margin:0;color:#332c21}
+.lead h2{font-size:clamp(27px,7.8vw,34px);line-height:1.02;letter-spacing:-.035em;margin:0 0 10px}
+.lead p{font-size:clamp(15px,4.1vw,16px);line-height:1.45;margin:0;color:#332c21}
 .byline{font-family:Arial,sans-serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:10px}
 .rule{border:0;border-top:1px solid var(--rule);margin:18px 0}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cols article+article{border-left:1px solid var(--soft);padding-left:16px}
-article h3{font-size:19px;line-height:1.12;margin:0 0 7px;letter-spacing:-.02em}article p{font-size:13.5px;line-height:1.45;color:#40382c;margin:0}
+article h3{font-size:clamp(17px,4.8vw,19px);line-height:1.12;margin:0 0 7px;letter-spacing:-.02em}article p{font-size:13.5px;line-height:1.45;color:#40382c;margin:0}
 .list article{padding:14px 0;border-bottom:1px solid var(--soft)}.list article:first-child{padding-top:2px}
 .tag{font-family:Arial,sans-serif;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
 .ora{font-family:Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
@@ -40,7 +40,7 @@ h3 .ora{margin-left:8px;vertical-align:2px}
 a{color:var(--red);font-weight:700;text-decoration:none}
 .list article{cursor:pointer}.list article:active{opacity:.6}
 .badge{display:inline-block;background:var(--red);color:#fff;font-family:Arial,sans-serif;font-size:9px;font-weight:800;letter-spacing:.12em;padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:2px}
-.quote{font-size:23px;line-height:1.2;font-style:italic;text-align:center;padding:16px 8px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:18px 0}
+.quote{font-size:clamp(19px,5.4vw,23px);line-height:1.2;font-style:italic;text-align:center;padding:16px 8px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:18px 0}
 .tablewrap{border-top:3px solid var(--rule);border-bottom:3px double var(--rule);margin-top:12px}
 table{width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px}
 th{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 4px;border-bottom:1px solid var(--rule)}

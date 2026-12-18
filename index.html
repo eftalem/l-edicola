@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<base target="_top"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f7f2e7">
+<title>L'Edicola</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="L'Edicola">
+<meta name="theme-color" content="#f7f2e7">
+<style>
+:root{--paper:#f7f2e7;--ink:#17130c;--muted:#6f675a;--rule:#17130c;--soft:#ddd2bd;--red:#a31621;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#e9e1cf;color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+.phone{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--paper);padding:calc(10px + var(--safe-top)) 18px calc(86px + var(--safe-bottom));box-shadow:0 0 30px rgba(0,0,0,.12)}
+.toprule{border-top:4px solid var(--rule);border-bottom:1px solid var(--rule);padding:6px 0;display:flex;justify-content:space-between;font-family:Arial,sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.masthead{text-align:center;padding:12px 0 8px;border-bottom:3px double var(--rule)}
+.masthead h1{font-size:39px;line-height:.95;margin:0;letter-spacing:-.04em;font-weight:900}
+.masthead p{margin:6px 0 0;font-style:italic;color:var(--muted);font-size:13px}
+.sections{display:flex;gap:14px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--soft);font-family:Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;scrollbar-width:none}
+.sections::-webkit-scrollbar{display:none}.sections button{border:0;background:none;padding:0;color:var(--muted);white-space:nowrap}.sections button.active{color:var(--red)}
+.screen{display:none;animation:fade .18s ease-out}.screen.active{display:block}@keyframes fade{from{opacity:.35}to{opacity:1}}
+.kicker{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin:18px 0 6px}
+.lead h2{font-size:34px;line-height:1.02;letter-spacing:-.035em;margin:0 0 10px}
+.lead p{font-size:16px;line-height:1.45;margin:0;color:#332c21}
+.byline{font-family:Arial,sans-serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.rule{border:0;border-top:1px solid var(--rule);margin:18px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cols article+article{border-left:1px solid var(--soft);padding-left:16px}
+article h3{font-size:19px;line-height:1.12;margin:0 0 7px;letter-spacing:-.02em}article p{font-size:13.5px;line-height:1.45;color:#40382c;margin:0}
+.list article{padding:14px 0;border-bottom:1px solid var(--soft)}.list article:first-child{padding-top:2px}
+.tag{font-family:Arial,sans-serif;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.ora{font-family:Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+h3 .ora{margin-left:8px;vertical-align:2px}
+a{color:var(--red);font-weight:700;text-decoration:none}
+.list article{cursor:pointer}.list article:active{opacity:.6}
+.badge{display:inline-block;background:var(--red);color:#fff;font-family:Arial,sans-serif;font-size:9px;font-weight:800;letter-spacing:.12em;padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:2px}
+.quote{font-size:23px;line-height:1.2;font-style:italic;text-align:center;padding:16px 8px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:18px 0}
+.tablewrap{border-top:3px solid var(--rule);border-bottom:3px double var(--rule);margin-top:12px}
+table{width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px}
+th{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 4px;border-bottom:1px solid var(--rule)}
+td{padding:7px 4px;border-bottom:1px solid #e3d9c5}td.num,th.num{text-align:right}.pts{font-weight:900}
+tr.roma td{background:#f1e2c8;font-weight:800}tr.zone td:first-child{box-shadow:inset 3px 0 var(--red)}
+.match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:8px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:16px 0}
+.match b{font-size:21px}.match span{font-family:Arial,sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);background:rgba(247,242,231,.94);backdrop-filter:blur(16px);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px calc(8px + var(--safe-bottom));z-index:20}
+nav button{border:0;background:transparent;color:var(--muted);font-family:Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.04em;padding:5px 1px}nav button span{display:block;font-size:19px;line-height:1.15}nav button.active{color:var(--red)}
+</style></head>
+<body><main class="phone">
+<div class="toprule"><span id="data"></span><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
+<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p></header>
+
+<section class="screen active" id="screen-home">
+<div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
+<hr class="rule">
+<div class="cols">
+</div>
+<div class="quote">Le notizie più importanti del giorno, sezione per sezione</div>
+<h2 style="font-size:22px;margin:0 0 4px">In breve</h2><div class="list" id="lista-home"></div>
+</section>
+
+<section class="screen" id="screen-news"><div class="kicker">Cronaca ed economia</div><div class="lead"><h2>Il giorno in Italia</h2><p>Politica, manovra, Europa e mercati: solo i fatti che cambiano la giornata.</p></div><hr class="rule"><div class="list" id="lista-news"></div></section>
+
+<section class="screen" id="screen-sport">
+<div class="kicker">Sport</div><div class="lead"><h2>Lo sport di oggi</h2><p>Calcio, Serie A e gli altri sport: le dieci notizie più importanti, dalla più recente.</p></div><hr class="rule">
+<div class="list" id="lista-sport"></div>
+<div class="kicker">Serie A</div><h2 style="font-size:25px;margin:0">Classifica aggiornata</h2>
+<div class="tablewrap"><table><thead><tr><th>#</th><th>Squadra</th><th class="num">G</th><th class="num">DR</th><th class="num">Pt</th></tr></thead><tbody id="classifica"></tbody></table></div>
+<p style="font-size:12px;color:var(--muted);font-style:italic" id="classifica-data">Classifica aggiornata dalla redazione</p>
+</section>
+
+<section class="screen" id="screen-cultura"><div class="kicker">Cinema e spettacolo</div><div class="lead"><h2>Cinema, serie e spettacolo</h2><p>Première, uscite e le storie dello schermo che contano oggi.</p></div><hr class="rule"><div class="list" id="lista-cultura"></div></section>
+
+<section class="screen" id="screen-economia"><div class="kicker">Economia e mercati</div><div class="lead"><h2>Soldi, tassi e lavoro</h2><p>BCE, mutui, mercati e le decisioni che toccano il portafoglio.</p></div><hr class="rule"><div class="list" id="lista-economia"></div></section>
+<section class="screen" id="screen-articolo">
+<button onclick="tornaIndietro()" style="border:0;background:none;font-family:Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red);padding:14px 0 0">← Indietro</button>
+<div class="kicker" id="art-tag"></div>
+<div class="lead"><h2 id="art-titolo"></h2><p id="art-sommario" style="font-style:italic"></p><div class="byline" id="art-data"></div></div>
+<hr class="rule">
+<div id="art-testo" style="font-size:17px;line-height:1.65;color:#2b251b"></div>
+<p id="art-fonte" style="margin-top:20px;font-family:Arial,sans-serif;font-size:13px"></p>
+</section>
+</main>
+
+<nav>
+<button class="active" data-screen="home" onclick="vai('home')"><span>⌂</span>Prima</button>
+<button data-screen="news" onclick="vai('news')"><span>▤</span>Cronaca</button>
+<button data-screen="sport" onclick="vai('sport')"><span>⚽</span>Sport</button>
+<button data-screen="cultura" onclick="vai('cultura')"><span>✦</span>Spettacolo</button>
+<button data-screen="economia" onclick="vai('economia')"><span>€</span>Economia</button>
+</nav>
+<script src="config.js"></script>
+<script>
+function vai(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById('screen-'+id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const fallbackClassifica=[];
+function renderClassifica(rows){
+ const data=(rows&&rows.length)?rows:fallbackClassifica.map(r=>({posizione:r[0],squadra:r[1],giocate:r[2],differenza_reti:r[3],punti:r[4]}));
+ const _cd=document.getElementById('classifica-data');if(_cd&&data.length&&data[0].aggiornato)_cd.textContent='Aggiornata al '+data[0].aggiornato;
+ document.getElementById('classifica').innerHTML=data.map(r=>'<tr class="'+''+(Number(r.posizione)<=4?'zone':'')+'"><td>'+esc(r.posizione)+'</td><td>'+esc(r.squadra)+'</td><td class="num">'+esc(r.giocate)+'</td><td class="num">'+esc(r.differenza_reti||'—')+'</td><td class="num pts">'+esc(r.punti)+'</td></tr>').join('');
+}
+let articoli=[]; let ultimaSezione='home';
+function oraNotizia(d){if(!d)return '';const m=String(d).match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);if(m)return 'ore '+m[4]+' · '+m[3]+'/'+m[2];const m2=String(d).match(/(\d{2}:\d{2})/);return m2?'ore '+m2[1]:''}
+function articolo(r,i){const nuova=r.data&&r.data===window.__dataMax;return '<article onclick="apriArticolo('+i+')"><div class="tag">'+esc(r.tag||r.sezione)+(nuova?'<span class="badge">Nuova</span>':'')+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p><p style="margin-top:6px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></article>'}
+function apriArticolo(i){const r=articoli[i];if(!r)return;ultimaSezione=document.querySelector('.screen.active').id.replace('screen-','');
+ document.getElementById('art-tag').textContent=r.tag||r.sezione;
+ document.getElementById('art-titolo').textContent=r.titolo;
+ document.getElementById('art-sommario').textContent=r.testo;
+ document.getElementById('art-data').textContent=r.data?('Notizia uscita '+oraNotizia(r.data)+' · '+r.data):'';
+ document.getElementById('art-testo').innerHTML=esc(r.approfondimento||r.testo).split('. ').map(x=>'<p style="margin:0 0 14px">'+x+(x.endsWith('.')?'':'.')+'</p>').join('');
+ document.getElementById('art-fonte').innerHTML=r.fonte?('Fonte: <a href="'+esc(r.fonte)+'" target="_blank" rel="noopener">leggi l\'originale</a>'):'';
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ document.getElementById('screen-articolo').classList.add('active');
+ window.scrollTo({top:0});}
+function tornaIndietro(){vai(ultimaSezione==='articolo'?'home':ultimaSezione)}
+const fallbackNotizie=[]; // Nessuna notizia nel codice: i contenuti arrivano solo dal foglio Google, aggiornato dalla redazione.
+function renderDati(dati){
+ if(!dati) dati={notizie:fallbackNotizie,classifica:null};
+ const rows=((dati.notizie&&dati.notizie.length)?dati.notizie:fallbackNotizie).slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))); articoli=rows; window.__dataMax=rows.length?rows[0].data:null;
+ const by={home:rows.slice(0,4),news:[],sport:[],cultura:[],economia:[]};
+ rows.forEach(r=>{const sec=r.sezione==='hp'?'cultura':(r.sezione==='casa'?'economia':r.sezione);if(by[sec])by[sec].push(r)});
+ Object.keys(by).forEach(sec=>{const el=document.getElementById('lista-'+sec);if(el&&by[sec].length)el.innerHTML=by[sec].map(r=>articolo(r,rows.indexOf(r))).join('')});
+ const lead=rows.find(r=>r.sezione==='home')||rows[0];
+ if(lead){window.__leadIndex=rows.indexOf(lead);document.getElementById('lead-title').textContent=lead.titolo;document.getElementById('lead-text').textContent=lead.testo;document.getElementById('lead-kicker').textContent=lead.tag||'Prima pagina';document.getElementById('lead-ora').textContent=oraNotizia(lead.data)?('Notizia uscita '+oraNotizia(lead.data)):'Aggiornato ogni mattina alle 8:30';}
+ renderClassifica(dati.classifica);
+}
+renderDati(null);
+const DATI_URL = window.EDICOLA_DATI_URL || '';
+function caricaDati(done){
+ if(!DATI_URL || DATI_URL.indexOf('INCOLLA_QUI')===0){ done&&done(false); return; }
+ const cb='edicolaCb'+Date.now();
+ const script=document.createElement('script');
+ const timer=setTimeout(function(){cleanup();done&&done(false)},15000);
+ function cleanup(){clearTimeout(timer);delete window[cb];script.remove();}
+ window[cb]=function(d){cleanup();renderDati(d);done&&done(true)};
+ script.onerror=function(){cleanup();done&&done(false)};
+ script.src=DATI_URL+(DATI_URL.indexOf('?')>=0?'&':'?')+'callback='+cb;
+ document.head.appendChild(script);
+}
+function aggiornaContenuti(btn){
+ const old=btn.textContent; btn.disabled=true; btn.textContent='↻ Aggiorno…';
+ caricaDati(function(ok){ btn.disabled=false; btn.textContent=ok?'✓ Aggiornato':'↻ Riprova'; setTimeout(function(){btn.textContent=old},1800); });
+}
+function aggiornaData(){const el=document.getElementById('data');if(el)el.textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+aggiornaData();
+caricaDati();
+// Aggiornamento automatico ogni minuto: rilegge il foglio e sostituisce i contenuti,
+// così le notizie entrate con il controllo orario compaiono da sole. Salta se stai leggendo un articolo.
+setInterval(function(){ aggiornaData(); if(!document.getElementById('screen-articolo').classList.contains('active')) caricaDati(); },60000);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script></body></html>

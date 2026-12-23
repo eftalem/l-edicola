@@ -48,12 +48,12 @@ td{padding:7px 4px;border-bottom:1px solid #e3d9c5}td.num,th.num{text-align:righ
 tr.roma td{background:#f1e2c8;font-weight:800}tr.zone td:first-child{box-shadow:inset 3px 0 var(--red)}
 .match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:8px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:16px 0}
 .match b{font-size:21px}.match span{font-family:Arial,sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);background:rgba(247,242,231,.94);backdrop-filter:blur(16px);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px calc(8px + var(--safe-bottom));z-index:20}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);background:rgba(247,242,231,.94);backdrop-filter:blur(16px);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(6,1fr);padding:8px 8px calc(8px + var(--safe-bottom));z-index:20}
 nav button{border:0;background:transparent;color:var(--muted);font-family:Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.04em;padding:5px 1px}nav button span{display:block;font-size:19px;line-height:1.15}nav button.active{color:var(--red)}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 1.3 senza duplicati</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 1.4 con sezione Roma</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -76,6 +76,8 @@ nav button{border:0;background:transparent;color:var(--muted);font-family:Arial,
 
 <section class="screen" id="screen-cultura"><div class="kicker">Cinema e spettacolo</div><div class="lead"><h2>Cinema, serie e spettacolo</h2><p>Première, uscite e le storie dello schermo che contano oggi.</p></div><hr class="rule"><div class="list" id="lista-cultura"></div></section>
 
+<section class="screen" id="screen-roma"><div class="kicker">Roma città</div><div class="lead"><h2>Roma, ora per ora</h2><p>Cronaca cittadina, trasporti, quartieri ed eventi della Capitale: le dieci notizie più importanti, dalla più recente.</p></div><hr class="rule"><div class="list" id="lista-roma"></div></section>
+
 <section class="screen" id="screen-economia"><div class="kicker">Economia e mercati</div><div class="lead"><h2>Soldi, tassi e lavoro</h2><p>BCE, mutui, mercati e le decisioni che toccano il portafoglio.</p></div><hr class="rule"><div class="list" id="lista-economia"></div></section>
 <section class="screen" id="screen-articolo">
 <button onclick="tornaIndietro()" style="border:0;background:none;font-family:Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red);padding:14px 0 0">← Indietro</button>
@@ -92,6 +94,7 @@ nav button{border:0;background:transparent;color:var(--muted);font-family:Arial,
 <button data-screen="news" onclick="vai('news')"><span>▤</span>Cronaca</button>
 <button data-screen="sport" onclick="vai('sport')"><span>⚽</span>Sport</button>
 <button data-screen="cultura" onclick="vai('cultura')"><span>✦</span>Spettacolo</button>
+<button data-screen="roma" onclick="vai('roma')"><span>🏛</span>Roma</button>
 <button data-screen="economia" onclick="vai('economia')"><span>€</span>Economia</button>
 </nav>
 <script src="config.js"></script>
@@ -134,8 +137,8 @@ function renderDati(dati){
  const visteInBreve=new Set(chiaveLead?[chiaveLead]:[]);
  const inBreve=[];
  rows.forEach(r=>{const k=chiaveNotizia(r);if(inBreve.length<4&&!visteInBreve.has(k)){visteInBreve.add(k);inBreve.push(r)}});
- const by={home:inBreve,news:[],sport:[],cultura:[],economia:[]};
- const visteSezione={news:new Set(),sport:new Set(),cultura:new Set(),economia:new Set()};
+ const by={home:inBreve,news:[],sport:[],cultura:[],roma:[],economia:[]};
+ const visteSezione={news:new Set(),sport:new Set(),cultura:new Set(),roma:new Set(),economia:new Set()};
  rows.forEach(r=>{const sec=r.sezione==='hp'?'cultura':(r.sezione==='casa'?'economia':r.sezione);if(sec!=='home'&&by[sec]){const k=chiaveNotizia(r);if(!visteSezione[sec].has(k)){visteSezione[sec].add(k);by[sec].push(r)}}});
  Object.keys(by).forEach(sec=>{const el=document.getElementById('lista-'+sec);if(el)el.innerHTML=by[sec].map(r=>articolo(r,rows.indexOf(r))).join('')});
  if(lead){window.__leadIndex=rows.indexOf(lead);document.getElementById('lead-title').textContent=lead.titolo;document.getElementById('lead-text').textContent=lead.testo;document.getElementById('lead-kicker').textContent=lead.tag||'Prima pagina';document.getElementById('lead-ora').textContent=oraNotizia(lead.data)?('Notizia uscita '+oraNotizia(lead.data)):'Aggiornato ogni mattina alle 8:30';}

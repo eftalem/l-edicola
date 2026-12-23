@@ -70,7 +70,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 2.4 solo italiano, testi puliti, foto subito</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 2.5 foto leggere e immediate</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -129,9 +129,10 @@ function renderClassifica(rows){
 let articoli=[]; let ultimaSezione='home';
 function oraNotizia(d){if(!d)return '';const m=String(d).match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);if(m)return 'ore '+m[4]+' · '+m[3]+'/'+m[2];const m2=String(d).match(/(\d{2}:\d{2})/);return m2?'ore '+m2[1]:''}
 function chiaveNotizia(r){const fonte=String(r.fonte||'').trim().toLowerCase().replace(/\/+$/,'');if(fonte)return 'fonte:'+fonte;return 'titolo:'+String(r.titolo||'').trim().toLowerCase().replace(/\s+/g,' ')}
-function articolo(r,i){const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');const nuova=r.data&&r.data===window.__dataMax&&String(r.data).slice(0,10)===oggiIso;const foto=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');return '<article onclick="apriArticolo('+i+')">'+(foto?'<img class="foto" loading="eager" decoding="async" src="'+esc(foto)+'" alt="" onerror="this.remove()">':'')+'<div class="tag">'+esc(r.tag||r.sezione)+(nuova?'<span class="badge">Nuova</span>':'')+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p><p style="margin-top:6px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></article>'}
+function fotoLeggera(u){return u?'https://images.weserv.nl/?url='+encodeURIComponent(u)+'&w=700&q=70&output=jpg':''}
+function articolo(r,i){const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');const nuova=r.data&&r.data===window.__dataMax&&String(r.data).slice(0,10)===oggiIso;const foto=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');return '<article onclick="apriArticolo('+i+')">'+(foto?'<img class="foto" loading="eager" decoding="async" src="'+esc(fotoLeggera(foto))+'" data-orig="'+esc(foto)+'" alt="" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{this.remove()}">':'')+'<div class="tag">'+esc(r.tag||r.sezione)+(nuova?'<span class="badge">Nuova</span>':'')+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p><p style="margin-top:6px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></article>'}
 function apriArticolo(i){const r=articoli[i];if(!r)return;ultimaSezione=document.querySelector('.screen.active').id.replace('screen-','');
- const _f=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');const _fi=document.getElementById('art-foto');_fi.style.display=_f?'block':'none';if(_f)_fi.src=_f;document.getElementById('art-tag').textContent=r.tag||r.sezione;
+ const _f=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');const _fi=document.getElementById('art-foto');_fi.style.display=_f?'block':'none';if(_f)_fi.src=fotoLeggera(_f);document.getElementById('art-tag').textContent=r.tag||r.sezione;
  document.getElementById('art-titolo').textContent=decodifica(r.titolo);
  document.getElementById('art-sommario').textContent=decodifica(r.testo);
  document.getElementById('art-data').textContent=r.data?('Notizia uscita '+oraNotizia(r.data)+' · '+r.data):'';
@@ -163,7 +164,7 @@ function renderDati(dati){
  const visteSezione={news:new Set(),sport:new Set(),cultura:new Set(),roma:new Set(),economia:new Set()};
  rows.forEach(r=>{const sec=r.sezione==='hp'?'cultura':(r.sezione==='casa'?'economia':r.sezione);if(sec!=='home'&&by[sec]){const k=chiaveNotizia(r);if(!visteSezione[sec].has(k)){visteSezione[sec].add(k);by[sec].push(r)}}});
  Object.keys(by).forEach(sec=>{const el=document.getElementById('lista-'+sec);if(el)el.innerHTML=by[sec].slice(0,sec==='home'?4:10).map(r=>articolo(r,rows.indexOf(r))).join('')});
- if(lead){window.__leadIndex=rows.indexOf(lead);document.getElementById('lead-title').textContent=decodifica(lead.titolo);document.getElementById('lead-text').textContent=decodifica(lead.testo);const _lf=lead.immagine||(String(lead.icona||'').indexOf('http')===0?lead.icona:'');const _lfi=document.getElementById('lead-foto');_lfi.style.display=_lf?'block':'none';if(_lf)_lfi.src=_lf;document.getElementById('lead-kicker').textContent=lead.tag||'Prima pagina';document.getElementById('lead-ora').textContent=oraNotizia(lead.data)?('Notizia uscita '+oraNotizia(lead.data)):'Aggiornato ogni mattina alle 8:30';}
+ if(lead){window.__leadIndex=rows.indexOf(lead);document.getElementById('lead-title').textContent=decodifica(lead.titolo);document.getElementById('lead-text').textContent=decodifica(lead.testo);const _lf=lead.immagine||(String(lead.icona||'').indexOf('http')===0?lead.icona:'');const _lfi=document.getElementById('lead-foto');_lfi.style.display=_lf?'block':'none';if(_lf)_lfi.src=fotoLeggera(_lf);document.getElementById('lead-kicker').textContent=lead.tag||'Prima pagina';document.getElementById('lead-ora').textContent=oraNotizia(lead.data)?('Notizia uscita '+oraNotizia(lead.data)):'Aggiornato ogni mattina alle 8:30';}
  renderClassifica(dati.classifica);
 }
 renderDati(null);
@@ -218,7 +219,7 @@ function unisciLive(d){
  const titoli=new Set(base.map(r=>String(r.titolo||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').slice(0,60)));
  const nuovi=live.filter(r=>!chiavi.has(chiaveNotizia(r))&&!titoli.has(String(r.titolo).toLowerCase().replace(/[^a-z0-9 ]/g,'').slice(0,60)));
  const tutte=base.concat(nuovi);
- const fotoUrls=[...new Set(tutte.map(r=>r.immagine).filter(Boolean))].slice(0,24);
+ const fotoUrls=[...new Set(tutte.map(r=>r.immagine).filter(Boolean))].slice(0,24).map(fotoLeggera);
  let reso=false;const mostra=()=>{if(!reso){reso=true;renderDati({notizie:tutte,classifica:datiFoglio?datiFoglio.classifica:null})}};
  if(!fotoUrls.length)mostra();
  else{let fatte=0;fotoUrls.forEach(u=>{const im=new Image();im.onload=im.onerror=()=>{if(++fatte>=Math.min(8,fotoUrls.length))mostra()};im.src=u});

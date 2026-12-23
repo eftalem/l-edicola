@@ -70,7 +70,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 3.5</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 3.6</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -145,15 +145,27 @@ function apriArticolo(i){const r=articoli[i];if(!r)return;ultimaSezione=document
 let feedCache=null;
 function cercaNeiFeed(parole,norm){
  const mostra=()=>{const el=document.getElementById('lista-feed');const tit=document.getElementById('titolo-feed');const nota=document.getElementById('nota-feed');
-  const trovate=(feedCache||[]).filter(r=>{const testo=norm(r.titolo+' '+r.testo+' '+r.tag);return parole.every(w=>testo.includes(w))}).slice(0,15);
+  const trovate=(feedCache||[]).filter(r=>{const testo=norm(r.titolo+' '+r.testo+' '+r.tag);return parole.every(w=>testo.includes(w))});
+  window.__feedRisultati=trovate;
   tit.style.display=trovate.length?'block':'none';nota.style.display=trovate.length?'block':'none';
-  el.innerHTML=trovate.map(r=>'<article>'+(r.immagine?'<img class="foto" loading="eager" decoding="async" src="'+esc(fotoLeggera(r.immagine))+'" alt="" onerror="this.remove()">':'')+'<div class="tag">'+esc(r.tag)+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p><p style="margin-top:6px;font-family:Arial,sans-serif;font-size:11px;font-weight:700"><a href="'+esc(r.fonte)+'" target="_blank" rel="noopener">LEGGI SUL SITO →</a></p></article>').join('')};
+  const nomi={news:'Cronaca',sport:'Sport',roma:'Roma',cultura:'Spettacolo',economia:'Economia'};
+  const gruppi={};trovate.forEach((r,i)=>{const g=nomi[r.sezione]||'Altre notizie';(gruppi[g]=gruppi[g]||[]).push(i)});
+  el.innerHTML=Object.keys(gruppi).map((g,gi)=>'<details '+(gi===0?'open':'')+' style="background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(20,20,20,.06)"><summary style="font-family:Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red);cursor:pointer">'+esc(g)+' · '+gruppi[g].length+' notizie</summary><div class="list">'+gruppi[g].slice(0,15).map(i=>{const r=trovate[i];return '<article onclick="apriFeed('+i+')" style="cursor:pointer">'+(r.immagine?'<img class="foto" loading="eager" decoding="async" src="'+esc(fotoLeggera(r.immagine))+'" alt="" onerror="this.remove()">':'')+'<div class="tag">'+esc(r.tag)+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p><p style="margin-top:6px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></article>'}).join('')+'</div></details>').join('')||'<p style="text-align:center;color:var(--muted);font-style:italic;padding:24px 0">Nessuna notizia online con questa parola.</p>'};
  if(feedCache){mostra();return}
  const cb='edicolaFeed'+Date.now();const script=document.createElement('script');
- window[cb]=function(d){delete window[cb];script.remove();feedCache=[];(d.fonti||[]).forEach(f=>{(f.items||[]).forEach(it=>{feedCache.push({tag:f.tag,titolo:it.titolo,testo:it.testo||'',fonte:it.link,data:it.data,immagine:it.immagine||''})})});feedCache.sort((a,b)=>String(b.data).localeCompare(String(a.data)));mostra()};
+ window[cb]=function(d){delete window[cb];script.remove();feedCache=[];(d.fonti||[]).forEach(f=>{(f.items||[]).forEach(it=>{feedCache.push({sezione:f.sezione,tag:f.tag,titolo:it.titolo,testo:it.testo||'',fonte:it.link,data:it.data,immagine:it.immagine||''})})});feedCache.sort((a,b)=>String(b.data).localeCompare(String(a.data)));mostra()};
  script.onerror=()=>{delete window[cb];script.remove();feedCache=[];mostra()};
  script.src=DATI_URL+'?azione=rss&callback='+cb;document.body.appendChild(script);
 }
+function apriFeed(i){const r=(window.__feedRisultati||[])[i];if(!r)return;ultimaSezione='cerca';window.__scrollSalvato=window.scrollY;
+ const _fi=document.getElementById('art-foto');_fi.style.display=r.immagine?'block':'none';if(r.immagine)_fi.src=fotoLeggera(r.immagine);
+ document.getElementById('art-tag').textContent=r.tag;
+ document.getElementById('art-titolo').textContent=decodifica(r.titolo);
+ document.getElementById('art-sommario').textContent='';
+ document.getElementById('art-data').textContent=r.data?('Notizia uscita '+oraNotizia(r.data)+' · '+r.data):'';
+ document.getElementById('art-testo').innerHTML=esc(r.testo).split('. ').map(x=>'<p style="margin:0 0 14px">'+x+(x.endsWith('.')?'':'.')+'</p>').join('');
+ document.getElementById('art-fonte').innerHTML='Fonte: <a href="'+esc(r.fonte)+'" target="_blank" rel="noopener">leggi l\'originale su '+esc(r.tag)+'</a>';
+ vai('articolo')}
 function cercaOnline(){const q=document.getElementById('campo-cerca').value;const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const parole=norm(q).split(/\s+/).filter(Boolean);if(!parole.length)return;const btn=document.getElementById('btn-online');btn.textContent='Cerco nei giornali…';cercaNeiFeed(parole,norm);setTimeout(()=>{btn.textContent='Cerca online nei giornali'},2500)}
 function cercaNotizie(q){const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const parole=norm(q).split(/\s+/).filter(Boolean);const el=document.getElementById('lista-cerca');if(!parole.length){el.innerHTML='';return}const trovate=articoli.filter(r=>{const testo=norm(r.titolo+' '+r.testo+' '+(r.approfondimento||'')+' '+r.tag);return parole.every(w=>testo.includes(w))});el.innerHTML=trovate.length?trovate.map(r=>articolo(r,articoli.indexOf(r))).join(''):'<p style="text-align:center;color:var(--muted);font-style:italic;padding:24px 0">Nessuna notizia riassunta da Pino con questa parola. Tocca Cerca online per guardare nei giornali.</p>';window.__ultimaRicerca={parole:parole,norm:norm};document.getElementById('lista-feed').innerHTML='';document.getElementById('titolo-feed').style.display='none';document.getElementById('nota-feed').style.display='none'}
 function tornaIndietro(){vai(ultimaSezione==='articolo'?'home':ultimaSezione);requestAnimationFrame(()=>window.scrollTo(0,window.__scrollSalvato||0))}

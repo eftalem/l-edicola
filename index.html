@@ -71,7 +71,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 4.2</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 4.3</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -150,18 +150,12 @@ function cercaNeiFeed(parole,norm){
   const trovate=(feedCache||[]).filter(r=>{if(giaInApp.has(String(r.fonte||'')))return false;if(giaInApp.has(norm(r.titolo).replace(/[^a-z0-9 ]/g,'').slice(0,60)))return false;const testo=norm(r.titolo+' '+r.testo+' '+r.tag);return parole.every(w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)').test(testo))});
   window.__feedRisultati=trovate;
   tit.style.display=trovate.length?'block':'none';nota.style.display=trovate.length?'block':'none';
-  const temi=[
-   ['Sport',['calcio','serie a','gol','partita','campionato','squadra','allenatore','mercato','calciomercato','scudetto','champions','juventus','inter','milan','napoli','lazio','atalanta','tennis','sinner','formula 1','motogp','basket','volley','olimpiadi','atletica','nuoto','sci','derby','rigore','portiere','attaccante','difensore','centrocampista']],
-   ['Città e trasporti',['traffico','metro','autobus','tram','viabilita','strade','lavori','cantiere','quartiere','municipio','comune','trasporti','ferrovia','treno','aeroporto','parcheggi','ztl','piste ciclabili','rifiuti','parco','villa','ponte','incidente stradale','tamponamento']],
-   ['Politica ed economia',['governo','ministro','parlamento','camera','senato','manovra','bilancio','tasse','imposte','bce','tassi','mutui','borsa','mercati','inflazione','pensioni','lavoro','sindacati','elezioni','partito','premier','presidente','decreto','legge','euro','dollaro','pil','aziende','imprese']],
-   ['Cronaca',['arresto','arrestato','polizia','carabinieri','tribunale','processo','omicidio','ucciso','morto','ferito','incendio','rapina','furto','droga','mafia','inchiesta','indagato','condanna','scomparso','aggressione','violenza','femminicidio','naufragio','terremoto','alluvione','maltempo']],
-   ['Cultura e spettacolo',['cinema','film','serie tv','musica','concerto','teatro','libro','romanzo','mostra','museo','festival','attore','attrice','cantante','spettacolo','televisione','rai','netflix','arte','cultura','premio','natale','capodanno','evento','eventi']]
-  ];
-  const temaDi=r=>{const testo=norm(r.titolo+' '+r.testo);let best='Altro',bestN=0;
-   temi.forEach(([nome,paroleTema])=>{let n=0;paroleTema.forEach(w=>{if(testo.includes(w))n++});if(r.sezione==='sport'&&nome==='Sport')n+=2;if(r.sezione==='roma'&&nome==='Città e trasporti')n+=1;if(n>bestN){bestN=n;best=nome}});
-   return best};
-  const ordine=['Sport','Città e trasporti','Politica ed economia','Cronaca','Cultura e spettacolo','Altro'];
-  const gruppi={};trovate.forEach((r,i)=>{const g=temaDi(r);(gruppi[g]=gruppi[g]||[]).push(i)});
+  const sportive=new Set(['Gazzetta dello Sport','Corriere dello Sport','Tuttosport','TuttoMercatoWeb','Sky Sport','SportMediaset']);
+  const agenzie=new Set(['ANSA','Adnkronos','AGI','LaPresse','Rai News']);
+  const romaCitta=new Set(['RomaToday']);
+  const tipoDi=r=>sportive.has(r.tag)?'Testate sportive':(agenzie.has(r.tag)?'Agenzie':(romaCitta.has(r.tag)?'Roma città':'Giornali'));
+  const ordine=['Testate sportive','Giornali','Agenzie','Roma città'];
+  const gruppi={};trovate.forEach((r,i)=>{const g=tipoDi(r);(gruppi[g]=gruppi[g]||[]).push(i)});
   el.innerHTML=ordine.filter(g=>gruppi[g]).map((g,gi)=>'<details '+(gi===0?'open':'')+' style="background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(20,20,20,.06)"><summary style="font-family:Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red);cursor:pointer">'+esc(g)+' · '+gruppi[g].length+' notizie</summary><div class="list">'+gruppi[g].slice(0,15).map(i=>{const r=trovate[i];return '<article onclick="apriFeed('+i+')" style="cursor:pointer">'+(r.immagine?'<img class="foto" loading="eager" decoding="async" src="'+esc(fotoLeggera(r.immagine))+'" alt="" onerror="this.remove()">':'')+'<div class="tag">'+esc(r.tag)+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p><p style="margin-top:6px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></article>'}).join('')+'</div></details>').join('')||'<p style="text-align:center;color:var(--muted);font-style:italic;padding:24px 0">Nessuna notizia online con questa parola.</p>'};
  if(feedCache){mostra();return}
  const cb='edicolaFeed'+Date.now();const script=document.createElement('script');

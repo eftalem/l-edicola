@@ -53,7 +53,7 @@ nav button{border:0;background:transparent;color:var(--muted);font-family:Arial,
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 1.4 con sezione Roma</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 1.5 notizie live RSS</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -129,9 +129,13 @@ function apriArticolo(i){const r=articoli[i];if(!r)return;ultimaSezione=document
 function tornaIndietro(){vai(ultimaSezione==='articolo'?'home':ultimaSezione)}
 const fallbackNotizie=[]; // Nessuna notizia nel codice: i contenuti arrivano solo dal foglio Google, aggiornato dalla redazione.
 function renderDati(dati){
+ if(dati&&dati.notizie&&dati.notizie.some(r=>r.sezione==='home'))datiFoglio=dati;
  if(!dati) dati={notizie:fallbackNotizie,classifica:null};
  const rows=((dati.notizie&&dati.notizie.length)?dati.notizie:fallbackNotizie).slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))); articoli=rows; window.__dataMax=rows.length?rows[0].data:null;
- const lead=rows.find(r=>r.sezione==='home')||rows[0];
+ const _oggi=new Date();const _oggiIso=_oggi.getFullYear()+'-'+String(_oggi.getMonth()+1).padStart(2,'0')+'-'+String(_oggi.getDate()).padStart(2,'0');
+ const leadLive=rows.find(r=>r.sezione==='news'&&String(r.data||'').slice(0,10)===_oggiIso);
+ const leadSheet=rows.find(r=>r.sezione==='home');
+ const lead=(leadLive&&(!leadSheet||String(leadLive.data)>String(leadSheet.data)))?leadLive:(leadSheet||rows[0]);
  const chiaveLead=lead?chiaveNotizia(lead):null;
  // In breve: mai la stessa notizia della Prima pagina e mai duplicati tra loro.
  const visteInBreve=new Set(chiaveLead?[chiaveLead]:[]);
@@ -140,7 +144,7 @@ function renderDati(dati){
  const by={home:inBreve,news:[],sport:[],cultura:[],roma:[],economia:[]};
  const visteSezione={news:new Set(),sport:new Set(),cultura:new Set(),roma:new Set(),economia:new Set()};
  rows.forEach(r=>{const sec=r.sezione==='hp'?'cultura':(r.sezione==='casa'?'economia':r.sezione);if(sec!=='home'&&by[sec]){const k=chiaveNotizia(r);if(!visteSezione[sec].has(k)){visteSezione[sec].add(k);by[sec].push(r)}}});
- Object.keys(by).forEach(sec=>{const el=document.getElementById('lista-'+sec);if(el)el.innerHTML=by[sec].map(r=>articolo(r,rows.indexOf(r))).join('')});
+ Object.keys(by).forEach(sec=>{const el=document.getElementById('lista-'+sec);if(el)el.innerHTML=by[sec].slice(0,sec==='home'?4:10).map(r=>articolo(r,rows.indexOf(r))).join('')});
  if(lead){window.__leadIndex=rows.indexOf(lead);document.getElementById('lead-title').textContent=lead.titolo;document.getElementById('lead-text').textContent=lead.testo;document.getElementById('lead-kicker').textContent=lead.tag||'Prima pagina';document.getElementById('lead-ora').textContent=oraNotizia(lead.data)?('Notizia uscita '+oraNotizia(lead.data)):'Aggiornato ogni mattina alle 8:30';}
  renderClassifica(dati.classifica);
 }
@@ -163,6 +167,34 @@ function aggiornaContenuti(btn){
 }
 function aggiornaData(){const el=document.getElementById('data');if(el)el.textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
 aggiornaData();
+let datiFoglio=null;
+const _caricaOrig=caricaDati;
+caricaDati=function(done){_caricaOrig(function(ok){done&&done(ok);caricaLive();});};
+function caricaLive(){
+ if(!DATI_URL)return;
+ const cb='edicolaRss'+Date.now();const script=document.createElement('script');
+ const timer=setTimeout(function(){cleanup()},30000);
+ function cleanup(){clearTimeout(timer);delete window[cb];script.remove();}
+ window[cb]=function(d){cleanup();try{unisciLive(d)}catch(e){}};
+ script.onerror=function(){cleanup()};
+ script.src=DATI_URL+'?azione=rss&callback='+cb;
+ document.head.appendChild(script);
+}
+function unisciLive(d){
+ if(!d||!d.fonti)return;
+ const limite=Date.now()-48*3600*1000;const live=[];
+ d.fonti.forEach(f=>{(f.items||[]).forEach(it=>{
+   const t=Date.parse(String(it.data||'').replace(' ','T'));
+   if(!it.titolo||!it.link||isNaN(t)||t<limite||t>Date.now()+3600*1000)return;
+   live.push({sezione:f.sezione,tag:f.tag,titolo:it.titolo,testo:it.testo||'',fonte:it.link,data:it.data,approfondimento:it.testo||''});
+ });});
+ if(!live.length)return;
+ const base=(datiFoglio&&datiFoglio.notizie)?datiFoglio.notizie:[];
+ const chiavi=new Set(base.map(chiaveNotizia));
+ const titoli=new Set(base.map(r=>String(r.titolo||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').slice(0,60)));
+ const nuovi=live.filter(r=>!chiavi.has(chiaveNotizia(r))&&!titoli.has(String(r.titolo).toLowerCase().replace(/[^a-z0-9 ]/g,'').slice(0,60)));
+ renderDati({notizie:base.concat(nuovi),classifica:datiFoglio?datiFoglio.classifica:null});
+}
 caricaDati();
 // Aggiornamento automatico ogni minuto: rilegge il foglio e sostituisce i contenuti,
 // così le notizie entrate con il controllo orario compaiono da sole. Salta se stai leggendo un articolo.

@@ -70,7 +70,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 2.5 foto leggere e immediate</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 2.6 testi senza codici</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -118,7 +118,7 @@ function vai(id){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));
  window.scrollTo({top:0,behavior:'smooth'});
 }
-function decodifica(t){let x=String(t||'');for(let i=0;i<3;i++){const y=x.replace(/&#x([0-9a-fA-F]+);/g,(m,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(m,n)=>String.fromCodePoint(+n)).replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&');if(y===x)break;x=y}return x}
+function decodifica(t){let x=String(t||'');for(let i=0;i<4;i++){const y=x.replace(/&#x([0-9a-fA-F]+);?/g,(m,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);?/g,(m,n)=>String.fromCodePoint(+n)).replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&');if(y===x)break;x=y}return x.replace(/<br\s*\/?>/gi,' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
 function esc(t){return decodifica(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const fallbackClassifica=[];
 function renderClassifica(rows){
@@ -134,7 +134,7 @@ function articolo(r,i){const oggi=new Date();const oggiIso=oggi.getFullYear()+'-
 function apriArticolo(i){const r=articoli[i];if(!r)return;ultimaSezione=document.querySelector('.screen.active').id.replace('screen-','');
  const _f=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');const _fi=document.getElementById('art-foto');_fi.style.display=_f?'block':'none';if(_f)_fi.src=fotoLeggera(_f);document.getElementById('art-tag').textContent=r.tag||r.sezione;
  document.getElementById('art-titolo').textContent=decodifica(r.titolo);
- document.getElementById('art-sommario').textContent=decodifica(r.testo);
+ document.getElementById('art-sommario').textContent=(decodifica(r.approfondimento||'')===decodifica(r.testo))?'':decodifica(r.testo);
  document.getElementById('art-data').textContent=r.data?('Notizia uscita '+oraNotizia(r.data)+' · '+r.data):'';
  document.getElementById('art-testo').innerHTML=esc(r.approfondimento||r.testo).split('. ').map(x=>'<p style="margin:0 0 14px">'+x+(x.endsWith('.')?'':'.')+'</p>').join('');
  document.getElementById('art-fonte').innerHTML=r.fonte?('Fonte: <a href="'+esc(r.fonte)+'" target="_blank" rel="noopener">leggi l\'originale</a>'):'';

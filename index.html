@@ -53,7 +53,7 @@ nav button{border:0;background:transparent;color:var(--muted);font-family:Arial,
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 1.8 niente notizie dal futuro</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 1.9 prima pagina alla più importante</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -135,9 +135,8 @@ function renderDati(dati){
  const _oggiF=new Date();const _oggiIsoF=_oggiF.getFullYear()+'-'+String(_oggiF.getMonth()+1).padStart(2,'0')+'-'+String(_oggiF.getDate()).padStart(2,'0');
  const rows=((dati.notizie&&dati.notizie.length)?dati.notizie:fallbackNotizie).filter(r=>String(r.data||'').slice(0,10)===_oggiIsoF&&String(r.data||'')<=_oggiF.getFullYear()+'-'+String(_oggiF.getMonth()+1).padStart(2,'0')+'-'+String(_oggiF.getDate()).padStart(2,'0')+' '+String(_oggiF.getHours()).padStart(2,'0')+':'+String(_oggiF.getMinutes()+5).padStart(2,'0')).slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))); articoli=rows; window.__dataMax=rows.length?rows[0].data:null;
  const _oggi=new Date();const _oggiIso=_oggi.getFullYear()+'-'+String(_oggi.getMonth()+1).padStart(2,'0')+'-'+String(_oggi.getDate()).padStart(2,'0');
- const leadLive=rows.find(r=>r.sezione==='news'&&String(r.data||'').slice(0,10)===_oggiIso);
  const leadSheet=rows.find(r=>r.sezione==='home');
- const lead=(leadLive&&(!leadSheet||String(leadLive.data)>String(leadSheet.data)))?leadLive:(leadSheet||rows[0]);
+ const lead=leadSheet||rows.find(r=>r.sezione==='news')||rows[0];
  const chiaveLead=lead?chiaveNotizia(lead):null;
  // In breve: mai la stessa notizia della Prima pagina e mai duplicati tra loro.
  const visteInBreve=new Set(chiaveLead?[chiaveLead]:[]);

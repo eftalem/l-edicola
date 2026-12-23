@@ -70,7 +70,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 2.8</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 2.9</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -95,7 +95,7 @@ article h3{font-size:20px;line-height:1.15}
 <section class="screen" id="screen-roma"><div class="kicker">Roma città</div><div class="lead"><h2>Roma, ora per ora</h2><p>Cronaca cittadina, trasporti, quartieri ed eventi della Capitale: le dieci notizie più importanti, dalla più recente.</p></div><hr class="rule"><div class="list" id="lista-roma"></div></section>
 
 <section class="screen" id="screen-articolo">
-<button onclick="tornaIndietro()" style="border:0;background:none;font-family:Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red);padding:14px 0 0">← Indietro</button>
+<button onclick="tornaIndietro()" style="position:sticky;top:calc(8px + var(--safe-top));z-index:30;border:0;background:rgba(20,20,20,.88);color:#fff;font-family:Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:10px 16px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.25);margin-top:10px">← Indietro</button>
 <div class="kicker" id="art-tag"></div>
 <div class="lead"><img class="foto-lead" id="art-foto" alt="" style="display:none"><h2 id="art-titolo"></h2><p id="art-sommario" style="font-style:italic"></p><div class="byline" id="art-data"></div></div>
 <hr class="rule">

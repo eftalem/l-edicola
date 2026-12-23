@@ -70,7 +70,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 2.0 moderna con foto, senza Spettacolo ed Economia</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p>Le notizie che contano, senza scroll infinito</p><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 2.1 foto sulle notizie</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -203,7 +203,9 @@ function unisciLive(d){
    live.push({sezione:f.sezione,tag:f.tag,titolo:it.titolo,testo:it.testo||'',fonte:it.link,data:it.data,approfondimento:it.testo||'',immagine:it.immagine||''});
  });});
  if(!live.length)return;
- const base=(datiFoglio&&datiFoglio.notizie)?datiFoglio.notizie:[];
+ const base=((datiFoglio&&datiFoglio.notizie)?datiFoglio.notizie:[]).map(r=>Object.assign({},r));
+ const fotoPerLink={};live.forEach(r=>{if(r.immagine)fotoPerLink[chiaveNotizia(r)]=r.immagine});
+ base.forEach(r=>{if(!r.immagine&&fotoPerLink[chiaveNotizia(r)])r.immagine=fotoPerLink[chiaveNotizia(r)]});
  const chiavi=new Set(base.map(chiaveNotizia));
  const titoli=new Set(base.map(r=>String(r.titolo||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').slice(0,60)));
  const nuovi=live.filter(r=>!chiavi.has(chiaveNotizia(r))&&!titoli.has(String(r.titolo).toLowerCase().replace(/[^a-z0-9 ]/g,'').slice(0,60)));

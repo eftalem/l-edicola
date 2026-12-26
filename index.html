@@ -136,6 +136,21 @@ article h3{font-size:20px;line-height:1.15}
 .partite .giocatore .cognome{display:block;margin-top:0;font-family:Arial,sans-serif;font-size:11.5px;line-height:1.08;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.55);white-space:normal;overflow:visible;overflow-wrap:anywhere;text-wrap:balance}
 .partite .giocatore .cognome.lungo{font-size:10.5px}
 .partite .giocatore.stretto .nome{font-size:9px}.partite .giocatore.stretto .cognome{font-size:10.5px}.partite .giocatore.stretto .cognome.lungo{font-size:10px}
+.partite .giocatore .badge-campo{position:absolute;left:50%;top:0;transform:translate(-50%,-42%);display:flex;gap:2px;align-items:center;justify-content:center;z-index:3;pointer-events:none;white-space:nowrap}
+.partite .badge-mini{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 3px;border-radius:999px;background:#fff;color:#1c1c1c;font-family:Arial,sans-serif;font-size:9px;font-weight:900;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.18);white-space:nowrap}
+.partite .badge-mini .pallone{font-size:10px;line-height:1}
+.partite .badge-mini.autogol{background:#ffe1e1;color:#a11212}
+.partite .badge-mini.rigore-sbagliato{background:#1c1c1c;color:#fff}
+.partite .badge-mini.in-out{font-size:7.5px;letter-spacing:.04em;color:#fff;border-color:rgba(255,255,255,.7)}
+.partite .badge-mini.in-out.in{background:#1e7d32}.partite .badge-mini.in-out.out{background:#c62828}
+.partite .badge-mini.cartellino-mini{min-width:11px;width:11px;height:15px;padding:0;border-radius:2.5px;border:1.5px solid #fff}
+.partite .badge-mini.cartellino-mini.giallo{background:#f2c200}.partite .badge-mini.cartellino-mini.rosso{background:#d92323}
+.partite .badge-elenco{display:inline-flex;gap:3px;align-items:center;margin-left:5px;vertical-align:-3px;white-space:nowrap}
+.partite .badge-elenco .badge-mini{box-shadow:none;border-color:var(--soft)}
+.partite .badge-elenco .badge-mini.cartellino-mini{border-color:rgba(0,0,0,.2)}
+.partite .legenda-badge{font-family:Arial,sans-serif;font-size:10.5px;color:var(--muted);margin:7px -6px 0;line-height:1.5}
+.partite .legenda-badge .badge-mini{box-shadow:none;border-color:var(--soft);vertical-align:-3px;margin-right:2px}
+.partite .legenda-badge .badge-mini.cartellino-mini{border-color:rgba(0,0,0,.2)}
 @media (max-width:380px){.partite{padding:14px}.partite .giocatore .cognome{font-size:11px}.partite .giocatore .cognome.lungo{font-size:10px}.partite .eventi ul{font-size:12.5px}.partite .marcatori ul{font-size:13px}}
 .diretta-home{margin-top:14px;padding:14px 16px 8px}
 .diretta-home h3{font-size:18px;display:flex;align-items:center;gap:8px}
@@ -147,7 +162,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.7</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.8</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -607,7 +622,82 @@ function colorePallino(t){
  if(!col||lum(col)>0.86)col=hex(t.team&&t.team.alternateColor)||col||'333333';
  return {sfondo:'#'+col,testo:lum(col)>0.62?'#1c1c1c':'#ffffff'};
 }
-function htmlGiocatoriCampo(t,inAlto){
+// Badge dettagli sul mini campo e in panchina (Matteo 26/12/2026 16:17 CET):
+// pallone vicino a chi ha segnato, cartellino su chi e' ammonito/espulso, IN/OUT
+// sostituzioni, rigore sbagliato. Tutto da keyEvents ESPN (participants con id
+// atleta), aggiornato a ogni ricarica live del pannello. Autogol e gol su rigore
+// distinti con A/R nel badge, doppietta/tripletta con conteggio.
+function dettagliGiocatori(d){
+ const mappa=new Map();
+ const prendi=a=>{
+  if(!a||(!a.id&&!a.displayName))return null;
+  const chiavi=[];if(a.id)chiavi.push('id:'+a.id);if(a.displayName)chiavi.push('nome:'+a.displayName.toLowerCase());
+  let det=null;
+  for(const k of chiavi)if(mappa.has(k)){det=mappa.get(k);break}
+  if(!det)det={gol:0,golRigore:0,autogol:0,giallo:false,rosso:false,doppia:false,entrato:false,uscito:false,rigoreSbagliato:0};
+  chiavi.forEach(k=>mappa.set(k,det));
+  return det;
+ };
+ (d.keyEvents||[]).forEach(e=>{
+  if(e.shootout)return; // rigori finali: non sono dettagli di partita
+  const tipo=String((e.type&&e.type.type)||'').toLowerCase();
+  const tipoTesto=String((e.type&&e.type.text)||'').toLowerCase();
+  const testo=String(e.text||'');
+  const parti=(e.participants||[]).map(x=>x.athlete||{});
+  if(e.scoringPlay&&parti.length){
+   const det=prendi(parti[0]);if(!det)return;
+   if(tipo==='own-goal'||/own goal/.test(tipoTesto))det.autogol++;
+   else{det.gol++;if(/penalty/.test(tipo+' '+tipoTesto))det.golRigore++}
+  }else if(tipo==='yellow-card'&&parti.length){
+   const det=prendi(parti[0]);if(det)det.giallo=true;
+  }else if(tipo==='red-card'&&parti.length){
+   const det=prendi(parti[0]);if(det){det.rosso=true;if(/second yellow/i.test(testo))det.doppia=true}
+  }else if(tipo==='substitution'&&parti.length>=2){
+   const dentro=prendi(parti[0]);if(dentro)dentro.entrato=true;
+   const fuori=prendi(parti[1]);if(fuori)fuori.uscito=true;
+  }else if(/penalty/.test(tipo)&&/(miss|saved|post|bar|wide|off-target)/.test(tipo)&&parti.length){
+   const det=prendi(parti[0]);if(det)det.rigoreSbagliato++;
+  }
+ });
+ // IN anche dal controllo robusto entratiReali (subbedIn vero + play), mai pre-partita
+ entratiReali(d).forEach(k=>{
+  let det=mappa.get(k);
+  if(!det){det={gol:0,golRigore:0,autogol:0,giallo:false,rosso:false,doppia:false,entrato:false,uscito:false,rigoreSbagliato:0};mappa.set(k,det)}
+  det.entrato=true;
+ });
+ return mappa;
+}
+function dettaglioDi(pl,dettagli){
+ if(!dettagli||!dettagli.size)return null;
+ const a=pl.athlete||{};
+ return (a.id&&dettagli.get('id:'+a.id))||(a.displayName&&dettagli.get('nome:'+a.displayName.toLowerCase()))||null;
+}
+function badgeDettagliHtml(det){
+ if(!det)return '';
+ let h='';
+ if(det.gol)h+='<span class="badge-mini" title="'+(det.golRigore?'Gol su rigore':'Gol')+'"><span class="pallone">\u26bd</span>'+(det.gol>1?'\u00d7'+det.gol:'')+(det.golRigore?'R':'')+'</span>';
+ if(det.autogol)h+='<span class="badge-mini autogol" title="Autogol"><span class="pallone">\u26bd</span>'+(det.autogol>1?'\u00d7'+det.autogol:'')+'A</span>';
+ if(det.rigoreSbagliato)h+='<span class="badge-mini rigore-sbagliato" title="Rigore sbagliato">\u2715R'+(det.rigoreSbagliato>1?'\u00d7'+det.rigoreSbagliato:'')+'</span>';
+ if(det.rosso)h+='<span class="badge-mini cartellino-mini rosso" title="'+(det.doppia?'Espulso per doppia ammonizione':'Espulso')+'"></span>';
+ else if(det.giallo)h+='<span class="badge-mini cartellino-mini giallo" title="Ammonito"></span>';
+ if(det.entrato)h+='<span class="badge-mini in-out in" title="Entrato">IN</span>';
+ if(det.uscito)h+='<span class="badge-mini in-out out" title="Sostituito">OUT</span>';
+ return h;
+}
+function legendaBadgeHtml(dettagli){
+ if(!dettagli||!dettagli.size)return '';
+ const tutti=[...new Set(dettagli.values())];
+ const voci=[];
+ if(tutti.some(x=>x.gol))voci.push('<span class="badge-mini"><span class="pallone">\u26bd</span></span>gol'+(tutti.some(x=>x.golRigore)?' (R = su rigore)':''));
+ if(tutti.some(x=>x.autogol))voci.push('<span class="badge-mini autogol"><span class="pallone">\u26bd</span>A</span>autogol');
+ if(tutti.some(x=>x.rigoreSbagliato))voci.push('<span class="badge-mini rigore-sbagliato">\u2715R</span>rigore sbagliato');
+ if(tutti.some(x=>x.giallo&&!x.rosso))voci.push('<span class="badge-mini cartellino-mini giallo"></span>ammonito');
+ if(tutti.some(x=>x.rosso))voci.push('<span class="badge-mini cartellino-mini rosso"></span>espulso');
+ if(tutti.some(x=>x.entrato||x.uscito))voci.push('<span class="badge-mini in-out in">IN</span>/<span class="badge-mini in-out out">OUT</span>sostituzione');
+ if(!voci.length)return '';
+ return '<div class="legenda-badge">'+voci.join(' \u00b7 ')+'</div>';
+}
+function htmlGiocatoriCampo(t,inAlto,dettagli){
  const linee=lineeSquadra(t);if(!linee)return null;
  const col=colorePallino(t);const nLinee=linee.length;
  let html='';
@@ -629,7 +719,9 @@ function htmlGiocatoriCampo(t,inAlto){
    // di giocatori in linea, cosi' i nomi lunghi non si sovrappongono.
    const pn=partiNomeGiocatore(nomeIntero);
    const aCapo=t=>esc(t).replace(/-/g,'-<wbr>').replace(/ /g,' <wbr>');
+   const badge=badgeDettagliHtml(dettaglioDi(pl,dettagli));
    html+='<div class="giocatore'+(ordinata.length>=5?' stretto':'')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--lw:'+larghezza+'px">'
+    +(badge?'<div class="badge-campo" aria-hidden="true">'+badge+'</div>':'')
     +'<div class="pallino" style="background:'+col.sfondo+';color:'+col.testo+'">'+esc(pl.jersey||'')+'</div>'
     +(pn.nome?'<span class="nome">'+aCapo(pn.nome)+'</span>':'')
     +'<span class="cognome'+(pn.cognome.length>13?' lungo':'')+'">'+aCapo(pn.cognome)+'</span></div>';
@@ -637,9 +729,9 @@ function htmlGiocatoriCampo(t,inAlto){
  });
  return html;
 }
-function htmlCampo(ordinati){
- const casa=htmlGiocatoriCampo(ordinati[0],true);
- const ospite=htmlGiocatoriCampo(ordinati[1],false);
+function htmlCampo(ordinati,dettagli){
+ const casa=htmlGiocatoriCampo(ordinati[0],true,dettagli);
+ const ospite=htmlGiocatoriCampo(ordinati[1],false,dettagli);
  if(!casa||!ospite)return ''; // modulo/posizioni incompleti: fallback elenco
  // Etichette FUORI dal campo (correzione Matteo 26/12/2026 15:33 CET): sopra il
  // campo la casa (prima formazione mostrata), sotto il campo l'ospite. Mai
@@ -650,7 +742,8 @@ function htmlCampo(ordinati){
   +'<div class="campo chiudi-da-pannello" role="button" tabindex="0" aria-label="Chiudi formazioni" title="Tocca per chiudere le formazioni"><div class="linee"></div><div class="meta"></div><div class="cerchio"></div>'
   +'<div class="area alta"></div><div class="area bassa"></div>'
   +casa+ospite+'</div>'
-  +etichetta(ordinati[1],'bassa');
+  +etichetta(ordinati[1],'bassa')
+  +legendaBadgeHtml(dettagli);
 }
 // Badge "entrato" SOLO per sostituzioni reali (bug 26/12/2026 Tottenham-Bournemouth
 // pre-partita: ESPN pre-match da' subbedIn={didSub:false}, un oggetto truthy in JS,
@@ -685,19 +778,20 @@ function eEntrato(pl,entrati){
  return (atleta.id&&entrati.has('id:'+atleta.id))
   ||(atleta.displayName&&entrati.has('nome:'+atleta.displayName.toLowerCase()));
 }
-function htmlElencoPanchina(panchina,entrati){
+function htmlElencoPanchina(panchina,dettagli){
  if(!panchina.length)return '';
  return '<div class="panchina-blocco chiudi-da-pannello" role="button" tabindex="0" aria-label="Chiudi formazioni" title="Tocca per chiudere le formazioni"><div class="panchina-titolo">Panchina</div><ul class="panchina-lista">'
-  +panchina.map(pl=>'<li><span class="num">'+esc(pl.jersey||'')+'</span><span class="nome-panchina">'
-   +esc((pl.athlete&&(pl.athlete.displayName||pl.athlete.fullName))||'')+'</span>'
-   +(eEntrato(pl,entrati)?'<span class="entrato">IN</span>':'')+'</li>').join('')
+  +panchina.map(pl=>{const badge=badgeDettagliHtml(dettaglioDi(pl,dettagli));
+   return '<li><span class="num">'+esc(pl.jersey||'')+'</span><span class="nome-panchina">'
+   +esc((pl.athlete&&(pl.athlete.displayName||pl.athlete.fullName))||'')
+   +(badge?'<span class="badge-elenco">'+badge+'</span>':'')+'</span></li>'}).join('')
   +'</ul></div>';
 }
-function htmlPanchina(t,entrati){
+function htmlPanchina(t,dettagli){
  const panchina=(t.roster||[]).filter(x=>!x.starter);
  const coach=t.coach&&(t.coach.displayName||t.coach.fullName||t.coach.name);
  return '<div><div class="form-squadra">'+esc(t.team&&t.team.displayName||'')+'</div>'
-  +htmlElencoPanchina(panchina,entrati)
+  +htmlElencoPanchina(panchina,dettagli)
   +(coach?'<div class="form-panchina"><strong>Allenatore:</strong> '+esc(coach)+'</div>':'')
   +'</div>';
 }
@@ -757,7 +851,7 @@ function marcatoriDaKeyEvents(d){
   return {minuto:(e.clock&&e.clock.displayValue)||'',nome:nome,squadra:squadra,abbr:abbreviazioneSquadra(squadra,team.abbreviation),colore:coloreSquadraHex(team),nota:notaGol((e.type&&(e.type.text+' '+(e.type.type||'')))||'',false,false)};
  }).filter(g=>g.nome);
 }
-function htmlSquadraFormazione(t,entrati){
+function htmlSquadraFormazione(t,dettagli){
  const roster=t.roster||[];
  const titolari=roster.filter(p=>p.starter).slice().sort((a,b)=>(parseInt(a.formationPlace)||99)-(parseInt(b.formationPlace)||99));
  const panchina=roster.filter(p=>!p.starter);
@@ -765,8 +859,8 @@ function htmlSquadraFormazione(t,entrati){
  const coach=t.coach&&(t.coach.displayName||t.coach.fullName||t.coach.name);
  return '<div><div class="form-squadra">'+esc(t.team&&t.team.displayName||'')+'</div>'
   +(t.formation?'<div class="form-modulo">Modulo '+esc(t.formation)+'</div>':'<div class="form-modulo">&nbsp;</div>')
-  +'<ul class="form-lista">'+titolari.map(p=>'<li><span class="num">'+esc(p.jersey||'')+'</span>'+nome(p)+'</li>').join('')+'</ul>'
-  +htmlElencoPanchina(panchina,entrati)
+  +'<ul class="form-lista">'+titolari.map(p=>{const badge=badgeDettagliHtml(dettaglioDi(p,dettagli));return '<li><span class="num">'+esc(p.jersey||'')+'</span>'+nome(p)+(badge?'<span class="badge-elenco">'+badge+'</span>':'')+'</li>'}).join('')+'</ul>'
+  +htmlElencoPanchina(panchina,dettagli)
   +(coach?'<div class="form-panchina"><strong>Allenatore:</strong> '+esc(coach)+'</div>':'')
   +'</div>';
 }
@@ -790,12 +884,12 @@ async function caricaFormazioni(k,panel){
     const rosters=(d.rosters||[]).filter(t=>(t.roster||[]).some(p=>p.starter));
     if(rosters.length===2&&rosters.every(t=>(t.roster||[]).filter(p=>p.starter).length>=11)){
      const ordinati=rosters.slice().sort((a,b)=>(a.homeAway==='home'?0:1)-(b.homeAway==='home'?0:1));
-     const campo=htmlCampo(ordinati);
-     const entrati=entratiReali(d);
+     const dettagli=dettagliGiocatori(d);
+     const campo=htmlCampo(ordinati,dettagli);
      html=htmlMarcatoriPannello(gol)
        +'<div class="form-titolo">Formazioni ufficiali</div>'
-       +(campo?campo+'<div class="form-griglia" style="margin-top:12px">'+ordinati.map(t=>htmlPanchina(t,entrati)).join('')+'</div>'
-              :'<div class="form-griglia">'+ordinati.map(t=>htmlSquadraFormazione(t,entrati)).join('')+'</div>')
+       +(campo?campo+'<div class="form-griglia" style="margin-top:12px">'+ordinati.map(t=>htmlPanchina(t,dettagli)).join('')+'</div>'
+              :'<div class="form-griglia">'+ordinati.map(t=>htmlSquadraFormazione(t,dettagli)).join('')+'</div>'+legendaBadgeHtml(dettagli))
        +htmlEventi(eventi)
        +'<p class="form-fonte">Fonte: ESPN (stessa fonte dei risultati live)</p>';
      ufficiali=true;break;

@@ -158,11 +158,16 @@ article h3{font-size:20px;line-height:1.15}
 @keyframes pulsaLive{0%,100%{opacity:1}50%{opacity:.35}}
 .diretta-home .gara{grid-template-columns:1fr auto;padding:8px 0}
 @media (prefers-color-scheme:dark){.partite{background:#1c1c1c}}
+
+.notifiche-gol{margin-top:10px;border:1px solid var(--soft);background:#fff;color:var(--ink);border-radius:999px;padding:8px 16px;font-family:Arial,sans-serif;font-size:12.5px;font-weight:700;cursor:pointer}
+.notifiche-gol.attive{border-color:var(--red);color:var(--red)}
+.notifiche-gol:disabled{opacity:.55}
+@media (prefers-color-scheme:dark){.notifiche-gol{background:#1c1c1c}}
 @keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.8</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.9</p><button id="btn-notifiche-gol" class="notifiche-gol" onclick="toggleNotificheGol()">🔔 Attiva notifiche gol</button><p id="nota-notifiche-gol" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.4"></p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -998,4 +1003,66 @@ caricaDati();
 // così le notizie entrate con il controllo orario compaiono da sole. Salta se stai leggendo un articolo.
 setInterval(function(){ aggiornaData(); if(!document.getElementById('screen-articolo').classList.contains('active')) caricaDati(); },60000);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+
+// ===== Notifiche gol push sull'app (v5.9, richiesta Matteo 26/12/2026 16:19 CET: "sull'app non qui") =====
+const VAPID_PUBLIC_KEY='BGXuG8NngFEpihakLBB4-gRWyhHEUHIa8wtkyw8s0tVRrwpxPDvhdhc4MHMW7UWo1ZSDmjz3aBPD6-R24WvTSmk';
+function b64urlToBytes(b){const pad='='.repeat((4-b.length%4)%4);const raw=atob((b+pad).replace(/-/g,'+').replace(/_/g,'/'));const out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+function bytesToB64url(buf){let bin='';new Uint8Array(buf).forEach(c=>bin+=String.fromCharCode(c));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function pushSupportata(){return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;}
+function appInstallata(){return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;}
+function notaNotifiche(t){const n=document.getElementById('nota-notifiche-gol');if(!n)return;n.textContent=t||'';n.style.display=t?'block':'none';}
+async function aggiornaBottoneNotifiche(){
+ const b=document.getElementById('btn-notifiche-gol');if(!b)return;
+ if(!pushSupportata()){
+   b.textContent='🔔 Notifiche gol';
+   notaNotifiche(appInstallata()?'Questo telefono non supporta le notifiche web.':'Per le notifiche gol apri L\'Edicola dall\'icona sulla schermata Home (se non c\'è: Condividi → Aggiungi a Home), poi tocca qui.');
+   return;
+ }
+ try{
+   const reg=await navigator.serviceWorker.ready;
+   const sub=await reg.pushManager.getSubscription();
+   if(sub && Notification.permission==='granted'){b.textContent='🔔 Notifiche gol attive';b.classList.add('attive');notaNotifiche('');}
+   else{b.textContent='🔔 Attiva notifiche gol';b.classList.remove('attive');
+     if(Notification.permission==='denied')notaNotifiche('Notifiche bloccate: Impostazioni iPhone → Notifiche → L\'Edicola → Consenti notifiche, poi torna qui.');
+     else if(!appInstallata())notaNotifiche('Se non si attivano, apri L\'Edicola dall\'icona sulla schermata Home e riprova.');
+     else notaNotifiche('');}
+ }catch(e){b.textContent='🔔 Attiva notifiche gol';}
+}
+function inviaSubscriptionAlServer(azione,sub){
+ return new Promise(function(resolve){
+   const payload={endpoint:sub.endpoint,keys:{p256dh:bytesToB64url(sub.getKey('p256dh')),auth:bytesToB64url(sub.getKey('auth'))}};
+   const cb='edicolaPush'+Date.now();const script=document.createElement('script');
+   const timer=setTimeout(function(){cleanup();resolve(false);},20000);
+   function cleanup(){clearTimeout(timer);delete window[cb];script.remove();}
+   window[cb]=function(d){cleanup();resolve(!!(d&&d.ok));};
+   script.onerror=function(){cleanup();resolve(false);};
+   script.src=DATI_URL+'?azione='+azione+'&sub='+encodeURIComponent(btoa(JSON.stringify(payload)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''))+'&callback='+cb;
+   document.head.appendChild(script);
+ });
+}
+async function toggleNotificheGol(){
+ const b=document.getElementById('btn-notifiche-gol');if(!b||b.disabled)return;
+ if(!pushSupportata()){aggiornaBottoneNotifiche();return;}
+ b.disabled=true;
+ try{
+   const reg=await navigator.serviceWorker.ready;
+   const esistente=await reg.pushManager.getSubscription();
+   if(esistente && Notification.permission==='granted'){
+     await inviaSubscriptionAlServer('push-rimuovi',esistente);
+     await esistente.unsubscribe();
+     notaNotifiche('Notifiche gol disattivate su questo telefono.');
+   }else{
+     const permesso=await Notification.requestPermission();
+     if(permesso!=='granted'){notaNotifiche('Permesso non concesso: Impostazioni iPhone → Notifiche → L\'Edicola → Consenti notifiche.');}
+     else{
+       const sub=esistente||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64urlToBytes(VAPID_PUBLIC_KEY)});
+       const ok=await inviaSubscriptionAlServer('push-registra',sub);
+       notaNotifiche(ok?'Fatto: tra poco ti arriva una notifica di prova. Poi un avviso a ogni gol.':'Telefono registrato ma server non aggiornato: riprova tra qualche minuto.');
+     }
+   }
+ }catch(e){notaNotifiche('Non è riuscito: apri l\'app dall\'icona Home e riprova. ('+String(e&&e.message||e).slice(0,80)+')');}
+ b.disabled=false;aggiornaBottoneNotifiche();
+}
+aggiornaBottoneNotifiche();
+
 </script></body></html>

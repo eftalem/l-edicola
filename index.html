@@ -117,9 +117,10 @@ article h3{font-size:20px;line-height:1.15}
 .partite .campo .area{position:absolute;left:50%;width:46%;height:11%;border:1.5px solid rgba(255,255,255,.55);transform:translateX(-50%);pointer-events:none}
 .partite .campo .area.alta{top:10px;border-top:0}
 .partite .campo .area.bassa{bottom:10px;border-bottom:0}
-.partite .campo .etichetta{position:absolute;left:8px;font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.42);border-radius:999px;padding:3px 8px;pointer-events:none;max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.partite .campo .etichetta.alta{top:8px}
-.partite .campo .etichetta.bassa{bottom:8px}
+.partite .etichetta-campo{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-family:Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);padding:2px 2px 7px;min-width:0}
+.partite .etichetta-campo.bassa{padding:7px 2px 2px}
+.partite .etichetta-campo .nome-squadra{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.partite .etichetta-campo .modulo{flex:none;color:var(--red);letter-spacing:.08em}
 .partite .giocatore{position:absolute;width:66px;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
 .partite .giocatore .pallino{width:25px;height:25px;margin:0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.92);box-shadow:0 1px 5px rgba(0,0,0,.4);font-family:Arial,sans-serif;font-size:10.5px;font-weight:900;line-height:22px}
 .partite .giocatore .cognome{display:block;margin-top:1px;font-family:Arial,sans-serif;font-size:9px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -134,7 +135,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.3</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.4</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -534,7 +535,7 @@ function htmlGiocatoriCampo(t,inAlto){
   // REGOLA PERMANENTE (Matteo 26/12/2026): la prima squadra (casa, homeAway ESPN)
   // e' sempre la prima formazione mostrata: meta' superiore, portiere in alto,
   // attacco verso il centro; ospite nella meta' inferiore, specchiata.
-  const yAlto=nLinee===1?25:7+(li*(36/(nLinee-1)));
+  const yAlto=nLinee===1?25:8.5+(li*(34/(nLinee-1)));
   const y=inAlto?yAlto:100-yAlto;
   const ordinata=linea.slice().sort((a,b)=>lateralitaPosizione(a)-lateralitaPosizione(b));
   if(inAlto)ordinata.reverse(); // squadra rivolta verso il basso: sinistra/destra specchiate
@@ -552,10 +553,16 @@ function htmlCampo(ordinati){
  const casa=htmlGiocatoriCampo(ordinati[0],true);
  const ospite=htmlGiocatoriCampo(ordinati[1],false);
  if(!casa||!ospite)return ''; // modulo/posizioni incompleti: fallback elenco
- const etichetta=(t,cls)=>'<div class="etichetta '+cls+'">'+esc(t.team&&t.team.displayName||'')+(t.formation?' · '+esc(t.formation):'')+'</div>';
- return '<div class="campo"><div class="linee"></div><div class="meta"></div><div class="cerchio"></div>'
+ // Etichette FUORI dal campo (correzione Matteo 26/12/2026 15:33 CET): sopra il
+ // campo la casa (prima formazione mostrata), sotto il campo l'ospite. Mai
+ // sovrapposte a portieri/pallini/nomi, a qualsiasi modulo o nome lungo:
+ // nome con ellissi, modulo sempre intero a destra.
+ const etichetta=(t,cls)=>'<div class="etichetta-campo '+cls+'"><span class="nome-squadra">'+esc(t.team&&t.team.displayName||'')+'</span>'+(t.formation?'<span class="modulo">'+esc(t.formation)+'</span>':'')+'</div>';
+ return etichetta(ordinati[0],'alta')
+  +'<div class="campo"><div class="linee"></div><div class="meta"></div><div class="cerchio"></div>'
   +'<div class="area alta"></div><div class="area bassa"></div>'
-  +etichetta(ordinati[0],'alta')+etichetta(ordinati[1],'bassa')+casa+ospite+'</div>';
+  +casa+ospite+'</div>'
+  +etichetta(ordinati[1],'bassa');
 }
 // Badge "entrato" SOLO per sostituzioni reali (bug 26/12/2026 Tottenham-Bournemouth
 // pre-partita: ESPN pre-match da' subbedIn={didSub:false}, un oggetto truthy in JS,

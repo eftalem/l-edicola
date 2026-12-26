@@ -112,7 +112,7 @@ article h3{font-size:20px;line-height:1.15}
 .partite .giocatore .pallino{width:25px;height:25px;margin:0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.92);box-shadow:0 1px 5px rgba(0,0,0,.4);font-family:Arial,sans-serif;font-size:10.5px;font-weight:900;line-height:22px}
 .partite .giocatore .cognome{display:block;margin-top:1px;font-family:Arial,sans-serif;font-size:9px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:380px){.partite .form-griglia{grid-template-columns:1fr}.partite .giocatore{width:58px}.partite .giocatore .cognome{font-size:8.5px}}
-.diretta-home{margin-top:16px;padding:14px 16px 8px}
+.diretta-home{margin-top:14px;padding:14px 16px 8px}
 .diretta-home h3{font-size:18px;display:flex;align-items:center;gap:8px}
 .diretta-home .punto-live{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;animation:pulsaLive 1.6s ease-in-out infinite}
 @keyframes pulsaLive{0%,100%{opacity:1}50%{opacity:.35}}
@@ -122,11 +122,11 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 4.9</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.0</p></header>
 
 <section class="screen active" id="screen-home">
-<div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
+<div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
 <hr class="rule">
 <div class="cols">
 </div>
@@ -261,7 +261,7 @@ function renderPartite(righe){
  window.__partiteOggi=partite; mostraRisultatiSalvati(); ripristinaFormazioniAperte(); aggiornaLive();
 }
 
-// ===== In diretta ora in Prima pagina (v4.8, richiesta Matteo 26/12/2026 15:11 CET) =====
+// ===== In diretta ora in Prima pagina SOPRA la notizia principale (v4.8; sopra lead v5.0, richiesta Matteo 26/12/2026 15:19 CET) =====
 // Solo partite in corso in quel momento: se nessuna e' in diretta il blocco non esiste
 // in pagina (display none, nessun vuoto). Aggiornato da aggiornaLive ogni minuto:
 // appare al calcio d'inizio e sparisce da solo a partita finita.

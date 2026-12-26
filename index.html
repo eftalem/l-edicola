@@ -152,9 +152,6 @@ article h3{font-size:20px;line-height:1.15}
 .partite .badge-elenco{display:inline-flex;gap:3px;align-items:center;margin-left:5px;vertical-align:-3px;white-space:nowrap}
 .partite .badge-elenco .badge-mini{box-shadow:none;border-color:var(--soft)}
 .partite .badge-elenco .badge-mini.cartellino-mini{border-color:rgba(0,0,0,.2)}
-.partite .legenda-badge{font-family:Arial,sans-serif;font-size:10.5px;color:var(--muted);margin:7px -6px 0;line-height:1.5}
-.partite .legenda-badge .badge-mini{box-shadow:none;border-color:var(--soft);vertical-align:-3px;margin-right:2px}
-.partite .legenda-badge .badge-mini.cartellino-mini{border-color:rgba(0,0,0,.2)}
 @media (max-width:380px){.partite{padding:14px}.partite .giocatore .cognome{font-size:11px}.partite .giocatore .cognome.lungo{font-size:10px}.partite .eventi ul{font-size:12.5px}.partite .marcatori ul{font-size:13px}}
 .diretta-home{margin-top:14px;padding:14px 16px 8px}
 .diretta-home h3{font-size:18px;display:flex;align-items:center;gap:8px}
@@ -171,7 +168,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.0</p><button id="btn-notifiche-gol" class="notifiche-gol" onclick="toggleNotificheGol()">🔔 Attiva notifiche gol</button><p id="nota-notifiche-gol" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.4"></p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.1</p><button id="btn-notifiche-gol" class="notifiche-gol" onclick="toggleNotificheGol()">🔔 Attiva notifiche gol</button><p id="nota-notifiche-gol" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.4"></p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -693,19 +690,6 @@ function badgeDettagliHtml(det){
  if(det.uscito)h+='<span class="badge-mini in-out out" title="Sostituito">OUT</span>';
  return h;
 }
-function legendaBadgeHtml(dettagli){
- if(!dettagli||!dettagli.size)return '';
- const tutti=[...new Set(dettagli.values())];
- const voci=[];
- if(tutti.some(x=>x.gol))voci.push('<span class="badge-mini"><span class="pallone">\u26bd</span></span>gol'+(tutti.some(x=>x.golRigore)?' (R = su rigore)':''));
- if(tutti.some(x=>x.autogol))voci.push('<span class="badge-mini autogol"><span class="pallone">\u26bd</span>A</span>autogol');
- if(tutti.some(x=>x.rigoreSbagliato))voci.push('<span class="badge-mini rigore-sbagliato">\u2715R</span>rigore sbagliato');
- if(tutti.some(x=>x.giallo&&!x.rosso))voci.push('<span class="badge-mini cartellino-mini giallo"></span>ammonito');
- if(tutti.some(x=>x.rosso))voci.push('<span class="badge-mini cartellino-mini rosso"></span>espulso');
- if(tutti.some(x=>x.entrato||x.uscito))voci.push('<span class="badge-mini in-out in">IN</span>/<span class="badge-mini in-out out">OUT</span>sostituzione');
- if(!voci.length)return '';
- return '<div class="legenda-badge">'+voci.join(' \u00b7 ')+'</div>';
-}
 function htmlGiocatoriCampo(t,inAlto,dettagli){
  const linee=lineeSquadra(t);if(!linee)return null;
  const col=colorePallino(t);const nLinee=linee.length;
@@ -752,7 +736,7 @@ function htmlCampo(ordinati,dettagli){
   +'<div class="area alta"></div><div class="area bassa"></div>'
   +casa+ospite+'</div>'
   +etichetta(ordinati[1],'bassa')
-  +legendaBadgeHtml(dettagli);
+;
 }
 // Badge "entrato" SOLO per sostituzioni reali (bug 26/12/2026 Tottenham-Bournemouth
 // pre-partita: ESPN pre-match da' subbedIn={didSub:false}, un oggetto truthy in JS,
@@ -898,7 +882,7 @@ async function caricaFormazioni(k,panel){
      html=htmlMarcatoriPannello(gol)
        +'<div class="form-titolo">Formazioni ufficiali</div>'
        +(campo?campo+'<div class="form-griglia" style="margin-top:12px">'+ordinati.map(t=>htmlPanchina(t,dettagli)).join('')+'</div>'
-              :'<div class="form-griglia">'+ordinati.map(t=>htmlSquadraFormazione(t,dettagli)).join('')+'</div>'+legendaBadgeHtml(dettagli))
+              :'<div class="form-griglia">'+ordinati.map(t=>htmlSquadraFormazione(t,dettagli)).join('')+'</div>')
        +htmlEventi(eventi)
        +'<p class="form-fonte">Fonte: ESPN (stessa fonte dei risultati live)</p>';
      ufficiali=true;break;

@@ -175,7 +175,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.6</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.7</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -964,6 +964,13 @@ let snapshotEdizione=null;
 try{snapshotEdizione=JSON.parse(localStorage.getItem(CHIAVE_SNAPSHOT_EDIZIONE)||'null')}catch(e){snapshotEdizione=null}
 function salvaSnapshotEdizione(dati){
  if(!dati||!dati.notizie||!dati.notizie.some(r=>r.sezione!=='partite'))return;
+ // Mai sovrascrivere un'edizione completa/precedente con una parziale di
+ // oggi (bug 27/12 00:11: prima apertura v6.6, snapshot vuoto e foglio con
+ // 1 sola notizia di oggi -> sezioni vuote). Si salva solo se oggi e'
+ // pronta, se siamo in transizione con la precedente, o se non c'e' altro.
+ const scelta=scegliEdizione(dati.notizie,new Date());
+ const haPrecedente=snapshotEdizione&&Array.isArray(snapshotEdizione.notizie)&&snapshotEdizione.notizie.some(r=>r.sezione!=='partite');
+ if(!scelta.prontaOggi&&!scelta.transizione&&haPrecedente)return;
  snapshotEdizione={notizie:dati.notizie,classifica:dati.classifica||null};
  try{localStorage.setItem(CHIAVE_SNAPSHOT_EDIZIONE,JSON.stringify(snapshotEdizione))}catch(e){}
 }

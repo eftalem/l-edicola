@@ -602,7 +602,7 @@ function htmlElencoPanchina(panchina,entrati){
  return '<div class="panchina-titolo">Panchina</div><ul class="panchina-lista">'
   +panchina.map(pl=>'<li><span class="num">'+esc(pl.jersey||'')+'</span>'
    +esc((pl.athlete&&(pl.athlete.displayName||pl.athlete.fullName))||'')
-   +(eEntrato(pl,entrati)?' <span class="entrato">entrato</span>':'')+'</li>').join('')
+   +(eEntrato(pl,entrati)?' <span class="entrato">IN</span>':'')+'</li>').join('')
   +'</ul>';
 }
 function htmlPanchina(t,entrati){
@@ -627,7 +627,7 @@ function eventiDaKeyEvents(d){
   const minuto=(e.clock&&e.clock.displayValue)||'';
   const ord=(e.clock&&typeof e.clock.value==='number')?e.clock.value:99999;
   if(tipo==='substitution'&&nomi.length>=2){
-   eventi.push({minuto:minuto,ord:ord,simbolo:'\u21c4',testo:'Entra '+nomi[0]+', esce '+nomi[1],squadra:squadra});
+   eventi.push({minuto:minuto,ord:ord,simbolo:'\u21c4',testo:'IN: '+nomi[0]+' · OUT: '+nomi[1],squadra:squadra});
   }else if(tipo==='yellow-card'&&nomi.length){
    eventi.push({minuto:minuto,ord:ord,simbolo:'<span class="cartellino giallo"></span>',testo:nomi[0]+' ammonito',squadra:squadra});
   }else if(tipo==='red-card'&&nomi.length){

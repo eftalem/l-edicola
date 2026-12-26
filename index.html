@@ -175,7 +175,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.5</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.6</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -217,10 +217,20 @@ article h3{font-size:20px;line-height:1.15}
 <script src="config.js"></script>
 <script>
 function vai(id){
+ const prima=document.querySelector('.screen.active');
+ const daArticolo=!!(prima&&prima.id==='screen-articolo'&&id!=='articolo');
  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
  document.getElementById('screen-'+id).classList.add('active');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));
  window.scrollTo(0,0);
+ // Transizione mezzanotte: chi sta leggendo un articolo di ieri non se lo vede
+ // strappare; appena torna in lista si ricarica e, se l'edizione di oggi e'
+ // pronta, lo switch avviene subito (scroll ripristinato se torna con Indietro).
+ if(daArticolo&&window.__inTransizione&&typeof caricaDati==='function'){
+  const y=window.__ritornoDaArticolo?(window.__scrollSalvato||0):0;
+  window.__ritornoDaArticolo=false;
+  caricaDati(function(){if(y)window.scrollTo(0,y)});
+ }
 }
 const ENTITA_HTML={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',iexcl:'¡',cent:'¢',pound:'£',curren:'¤',yen:'¥',brvbar:'¦',sect:'§',uml:'¨',copy:'©',ordf:'ª',laquo:'«',not:'¬',shy:'',reg:'®',macr:'¯',deg:'°',plusmn:'±',sup2:'²',sup3:'³',acute:'´',micro:'µ',para:'¶',middot:'·',cedil:'¸',sup1:'¹',ordm:'º',raquo:'»',frac14:'¼',frac12:'½',frac34:'¾',iquest:'¿',Agrave:'À',Aacute:'Á',Acirc:'Â',Atilde:'Ã',Auml:'Ä',Aring:'Å',AElig:'Æ',Ccedil:'Ç',Egrave:'È',Eacute:'É',Ecirc:'Ê',Euml:'Ë',Igrave:'Ì',Iacute:'Í',Icirc:'Î',Iuml:'Ï',ETH:'Ð',Ntilde:'Ñ',Ograve:'Ò',Oacute:'Ó',Ocirc:'Ô',Otilde:'Õ',Ouml:'Ö',times:'×',Oslash:'Ø',Ugrave:'Ù',Uacute:'Ú',Ucirc:'Û',Uuml:'Ü',Yacute:'Ý',THORN:'Þ',szlig:'ß',agrave:'à',aacute:'á',acirc:'â',atilde:'ã',auml:'ä',aring:'å',aelig:'æ',ccedil:'ç',egrave:'è',eacute:'é',ecirc:'ê',euml:'ë',igrave:'ì',iacute:'í',icirc:'î',iuml:'ï',eth:'ð',ntilde:'ñ',ograve:'ò',oacute:'ó',ocirc:'ô',otilde:'õ',ouml:'ö',divide:'÷',oslash:'ø',ugrave:'ù',uacute:'ú',ucirc:'û',uuml:'ü',yacute:'ý',thorn:'þ',yuml:'ÿ',OElig:'Œ',oelig:'œ',Scaron:'Š',scaron:'š',Yuml:'Ÿ',fnof:'ƒ',circ:'ˆ',tilde:'˜',ensp:' ',emsp:' ',thinsp:' ',zwnj:'',zwj:'',lrm:'',rlm:'',ndash:'–',mdash:'—',lsquo:'‘',rsquo:'’',sbquo:'‚',ldquo:'“',rdquo:'”',bdquo:'„',dagger:'†',Dagger:'‡',bull:'•',hellip:'…',permil:'‰',prime:'′',Prime:'″',lsaquo:'‹',rsaquo:'›',oline:'‾',frasl:'⁄',euro:'€',trade:'™',larr:'←',uarr:'↑',rarr:'→',darr:'↓',harr:'↔',minus:'−',lowast:'∗',radic:'√',infin:'∞',cap:'∩',cup:'∪',ne:'≠',equiv:'≡',le:'≤',ge:'≥',alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',theta:'θ',lambda:'λ',mu:'μ',pi:'π',sigma:'σ',tau:'τ',phi:'φ',omega:'ω',Alpha:'Α',Beta:'Β',Gamma:'Γ',Delta:'Δ',Theta:'Θ',Lambda:'Λ',Pi:'Π',Sigma:'Σ',Phi:'Φ',Omega:'Ω',spades:'♠',clubs:'♣',hearts:'♥',diams:'♦'};
 function decodifica(t){let x=String(t||'');for(let i=0;i<4;i++){const y=x.replace(/&#x([0-9a-fA-F]+);?/g,(m,h)=>{const n=parseInt(h,16);return n>0&&n<=0x10FFFF?String.fromCodePoint(n):m}).replace(/&#(\d+);?/g,(m,n)=>{n=+n;return n>0&&n<=0x10FFFF?String.fromCodePoint(n):m}).replace(/&([a-zA-Z][a-zA-Z0-9]+);/g,(m,nome)=>(nome in ENTITA_HTML)?ENTITA_HTML[nome]:m);if(y===x)break;x=y}return x.replace(/<br\s*\/?>/gi,' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
@@ -251,7 +261,7 @@ function cercaNeiFeed(parole,norm){
   const giaInApp=new Set();articoli.forEach(a=>{giaInApp.add(String(a.fonte||''));giaInApp.add(norm(a.titolo).replace(/[^a-z0-9 ]/g,'').slice(0,60))});
   const trovate=(feedCache||[]).filter(r=>{if(giaInApp.has(String(r.fonte||'')))return false;if(giaInApp.has(norm(r.titolo).replace(/[^a-z0-9 ]/g,'').slice(0,60)))return false;const testo=norm(r.titolo+' '+r.testo+' '+r.tag);return parole.every(w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)').test(testo))});
   window.__feedRisultati=trovate;
-  tit.style.display=trovate.length?'block':'none';nota.style.display=trovate.length?'block':'none';
+  tit.style.display=trovate.length?'block':'none';
   const sportive=new Set(['Gazzetta dello Sport','Corriere dello Sport','Tuttosport','TuttoMercatoWeb','Sky Sport','SportMediaset']);
   const agenzie=new Set(['ANSA','Adnkronos','AGI','LaPresse','Rai News']);
   const romaCitta=new Set(['RomaToday']);
@@ -280,7 +290,7 @@ function apriFeed(i){const r=(window.__feedRisultati||[])[i];if(!r)return;ultima
  vai('articolo')}
 function cercaOnline(){const q=document.getElementById('campo-cerca').value;const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const parole=norm(q).split(/\s+/).filter(Boolean);if(!parole.length)return;const btn=document.getElementById('btn-online');btn.textContent='Cerco…';document.getElementById('lista-cerca').innerHTML='';document.getElementById('titolo-feed').style.display='block';document.getElementById('lista-feed').innerHTML='<div class="rotellina"></div>';cercaNeiFeed(parole,norm);setTimeout(()=>{btn.textContent='Cerca online'},2500)}
 function cercaNotizie(q){const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const parole=norm(q).split(/\s+/).filter(Boolean);const el=document.getElementById('lista-cerca');if(!parole.length){el.innerHTML='';return}const trovate=articoli.filter(r=>{const testo=norm(r.titolo+' '+r.testo+' '+(r.approfondimento||'')+' '+r.tag);return parole.every(w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)').test(testo))});el.innerHTML=trovate.length?trovate.map(r=>articolo(r,articoli.indexOf(r))).join(''):'<p style="text-align:center;color:var(--muted);font-style:italic;padding:24px 0">Nessuna notizia.</p>';window.__ultimaRicerca={parole:parole,norm:norm};document.getElementById('lista-feed').innerHTML='';document.getElementById('titolo-feed').style.display='none';}
-function tornaIndietro(){vai(ultimaSezione==='articolo'?'home':ultimaSezione);requestAnimationFrame(()=>window.scrollTo(0,window.__scrollSalvato||0))}
+function tornaIndietro(){window.__ritornoDaArticolo=true;vai(ultimaSezione==='articolo'?'home':ultimaSezione);requestAnimationFrame(()=>window.scrollTo(0,window.__scrollSalvato||0))}
 const fallbackNotizie=[]; // Nessuna notizia nel codice: i contenuti arrivano solo dal foglio Google, aggiornato dalla redazione.
 
 // Loghi ufficiali competizioni via ESPN league logos (verificati 26/12/2026).
@@ -504,7 +514,7 @@ async function aggiornaLive(forza){
 }
 let __liveEventiCache={};
 setInterval(function(){if(!document.hidden)aggiornaLive()},60000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)aggiornaLive()});
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;aggiornaLive();aggiornaData();const art=document.getElementById('screen-articolo');if((!art||!art.classList.contains('active'))&&typeof caricaDati==='function')caricaDati()});
 
 
 // ===== Formazioni ufficiali al tap sulla partita (fonte ESPN, stessa dei risultati live) =====
@@ -930,17 +940,109 @@ async function caricaFormazioni(k,panel){
  if(window.__formAperte.has(k)){pannelliFormazioni(k).forEach(p2=>{p2.style.display='block';p2.innerHTML=html})}
 }
 
+// ===== Transizione mezzanotte: MAI app vuota (Matteo 27/12/2026 00:05 CET) =====
+// Regola permanente: "Non ci deve mai essere un momento in cui apro e non ci
+// sono news". Eccezione alla same-day solo per non restare vuoti: al cambio
+// giorno, finche' l'edizione di oggi non e' pronta, si continua a mostrare
+// l'edizione precedente presente nei dati (giorno piu' recente prima di oggi),
+// con la micro-etichetta "Edizione di ieri · aggiornamento in corso".
+// SOGLIA di switch a oggi (partite escluse dal conteggio): home di oggi +
+// almeno 6 altre notizie di oggi (distinte) + almeno 1 notizia in ciascuna
+// sezione Cronaca/Sport/Roma; oppure almeno 12 notizie di oggi distinte con
+// la stessa copertura sezioni (una home mancante non blocca lo switch).
+// Cosi' Prima pagina/In breve/sezioni non restano mai vuote allo switch.
+// Se non esiste un'edizione precedente, si mostra oggi comunque, anche con
+// una sola notizia: mai vuota se esiste almeno 1 notizia di oggi.
+// Dopo lo switch nessuna news vecchia viene mostrata. Le Partite di oggi
+// sono SEMPRE quelle di oggi (renderPartite), anche durante la transizione.
+// Snapshot locale dell'ultima edizione ricevuta: all'apertura si mostra
+// subito quella (niente schermata vuota mentre il foglio risponde) e fa da
+// rete se il foglio viene letto a meta' riscrittura notturna.
+let datiFoglio=null;
+const CHIAVE_SNAPSHOT_EDIZIONE='edicolaUltimaEdizione';
+let snapshotEdizione=null;
+try{snapshotEdizione=JSON.parse(localStorage.getItem(CHIAVE_SNAPSHOT_EDIZIONE)||'null')}catch(e){snapshotEdizione=null}
+function salvaSnapshotEdizione(dati){
+ if(!dati||!dati.notizie||!dati.notizie.some(r=>r.sezione!=='partite'))return;
+ snapshotEdizione={notizie:dati.notizie,classifica:dati.classifica||null};
+ try{localStorage.setItem(CHIAVE_SNAPSHOT_EDIZIONE,JSON.stringify(snapshotEdizione))}catch(e){}
+}
+function isoGiornoEdizione(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function giornoRigaEdizione(r){const m=String((r&&r.data)||'').match(/^(\d{4}-\d{2}-\d{2})/);return m?m[1]:''}
+function scegliEdizione(righe,adesso){
+ adesso=adesso||new Date();
+ const oggi=isoGiornoEdizione(adesso);
+ const limite=adesso.getTime()+5*60*1000; // tolleranza orologi, come prima
+ const valide=(righe||[]).filter(r=>{
+  if(!r||r.sezione==='partite')return false;
+  const g=giornoRigaEdizione(r);
+  if(!g||g>oggi)return false; // mai news di domani
+  const t=Date.parse(String(r.data).replace(' ','T'));
+  return isNaN(t)||t<=limite;
+ });
+ const diOggi=valide.filter(r=>giornoRigaEdizione(r)===oggi);
+ const giorniPrima=[...new Set(valide.map(giornoRigaEdizione).filter(g=>g<oggi))].sort();
+ const giornoPrima=giorniPrima.length?giorniPrima[giorniPrima.length-1]:null;
+ const precedenti=giornoPrima?valide.filter(r=>giornoRigaEdizione(r)===giornoPrima):[];
+ const altreOggi=diOggi.filter(r=>r.sezione!=='home');
+ const sezioniOggi=new Set(altreOggi.map(r=>r.sezione));
+ const copertura=['news','sport','roma'].every(sec=>sezioniOggi.has(sec));
+ const prontaOggi=copertura&&(
+  (diOggi.some(r=>r.sezione==='home')&&new Set(altreOggi.map(chiaveNotizia)).size>=6)
+  ||new Set(diOggi.map(chiaveNotizia)).size>=12);
+ if(prontaOggi)return{giorno:oggi,righe:diOggi,transizione:false,prontaOggi:true,oggi:oggi};
+ if(precedenti.length)return{giorno:giornoPrima,righe:precedenti,transizione:true,prontaOggi:false,oggi:oggi};
+ if(diOggi.length)return{giorno:oggi,righe:diOggi,transizione:false,prontaOggi:false,oggi:oggi};
+ return{giorno:null,righe:[],transizione:false,prontaOggi:false,oggi:oggi};
+}
+// Se i dati appena letti non hanno ancora un'edizione pronta ne' una
+// precedente (es. foglio letto mentre il controllo di mezzanotte sta
+// riscrivendo: ieri gia' cancellato, oggi solo home+1), si completa con lo
+// snapshot locale: l'edizione precedente resta finche' oggi non e' pronta.
+function completaConSnapshot(dati,adesso){
+ if(!dati||!Array.isArray(dati.notizie))return dati;
+ const scelta=scegliEdizione(dati.notizie,adesso);
+ if(scelta.prontaOggi||scelta.transizione)return dati;
+ if(!snapshotEdizione||!Array.isArray(snapshotEdizione.notizie))return dati;
+ const oggi=isoGiornoEdizione(adesso);
+ const viste=new Set(dati.notizie.map(r=>r.sezione+'|'+giornoRigaEdizione(r)+'|'+chiaveNotizia(r)));
+ const aggiunte=snapshotEdizione.notizie.filter(r=>{
+  const g=giornoRigaEdizione(r);
+  return g&&g<=oggi&&!viste.has(r.sezione+'|'+g+'|'+chiaveNotizia(r));
+ });
+ if(!aggiunte.length)return dati;
+ return{notizie:dati.notizie.concat(aggiunte),
+        classifica:(dati.classifica&&dati.classifica.length)?dati.classifica:snapshotEdizione.classifica};
+}
+
 function renderDati(dati){
- if(dati&&dati.notizie&&dati.notizie.some(r=>r.sezione==='home'))datiFoglio=dati;
- if(!dati) dati={notizie:fallbackNotizie,classifica:null};
- renderPartite(dati.notizie||[]);
- const _oggiF=new Date();const _oggiIsoF=_oggiF.getFullYear()+'-'+String(_oggiF.getMonth()+1).padStart(2,'0')+'-'+String(_oggiF.getDate()).padStart(2,'0');
- const rows=((dati.notizie&&dati.notizie.length)?dati.notizie:fallbackNotizie).filter(r=>r.sezione!=='partite').filter(r=>String(r.data||'').slice(0,10)===_oggiIsoF&&String(r.data||'')<=_oggiF.getFullYear()+'-'+String(_oggiF.getMonth()+1).padStart(2,'0')+'-'+String(_oggiF.getDate()).padStart(2,'0')+' '+String(_oggiF.getHours()).padStart(2,'0')+':'+String(_oggiF.getMinutes()+5).padStart(2,'0')).slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))); const _fr=new Set(['les','des','une','est','dans','pour','sur','avec','qui','aux','au','et','de','du','la','le','en','par','plus','pas','son','sa','ses','ont','apres','avant','chez','entre','aussi','comme','mais','ou','ne','se','ce','cette','ces','il','elle','nous','vous','ils','elles','leur','leurs','meme','tres','tout','tous','toute','toutes','fait','faire','dit','ans','jour','jours','homme','femme','ville','pays','monde','guerre','mort','morts','blesses']);
+ const adesso=new Date();
+ const scrollPrima=window.scrollY;
+ const pannelloAperto=!!(window.__formAperte&&window.__formAperte.size);
+ const giornoRenderPrima=window.__giornoEdizione||null;
+ if(!dati)dati=snapshotEdizione||{notizie:fallbackNotizie,classifica:null};
+ dati=completaConSnapshot(dati,adesso);
+ if(dati.notizie&&dati.notizie.length){datiFoglio=dati;salvaSnapshotEdizione(dati)}
+ renderPartite(dati.notizie||[]); // Partite sempre di oggi, anche in transizione
+ const _fr=new Set(['les','des','une','est','dans','pour','sur','avec','qui','aux','au','et','de','du','la','le','en','par','plus','pas','son','sa','ses','ont','apres','avant','chez','entre','aussi','comme','mais','ou','ne','se','ce','cette','ces','il','elle','nous','vous','ils','elles','leur','leurs','meme','tres','tout','tous','toute','toutes','fait','faire','dit','ans','jour','jours','homme','femme','ville','pays','monde','guerre','mort','morts','blesses']);
  const _it=new Set(['il','lo','gli','le','di','che','e','in','un','una','per','con','del','della','dei','delle','nel','nella','sul','sulla','da','a','al','alla','sono','ha','hanno','non','piu','anche','come','dopo','prima','contro','tra','fra','suo','sua','suoi','loro','questo','questa','oggi','ieri','domani','anni','giorno','uomo','donna','citta','paese','mondo','guerra','morto','morti','feriti','roma','italia','italiano','italiana']);
  const _soloItaliano=r=>{const w=String((r.titolo||'')+' '+(r.testo||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z]+/).filter(Boolean);let fr=0,it=0;w.forEach(x=>{if(_fr.has(x))fr++;if(_it.has(x))it++});return !(fr>=3&&fr>it)};
- for(let i=rows.length-1;i>=0;i--){if(!_soloItaliano(rows[i]))rows.splice(i,1)}
+ const candidate=(dati.notizie||[]).filter(r=>r.sezione!=='partite'&&_soloItaliano(r));
+ const scelta=scegliEdizione(candidate,adesso);
+ const rows=scelta.righe.slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
+ window.__giornoEdizione=scelta.giorno;
+ window.__inTransizione=scelta.transizione;
+ const etichetta=document.getElementById('etichetta-edizione');
+ if(etichetta){
+  if(scelta.transizione){
+   const ieriIso=isoGiornoEdizione(new Date(adesso.getTime()-86400000));
+   etichetta.textContent=(scelta.giorno===ieriIso?'Edizione di ieri':'Edizione precedente')+' · aggiornamento in corso';
+   etichetta.style.display='block';
+  }else etichetta.style.display='none';
+ }
+ const campoCerca=document.getElementById('campo-cerca');
+ if(campoCerca)campoCerca.placeholder=scelta.transizione?'Cerca nelle notizie':'Cerca nelle notizie di oggi';
  articoli=rows; window.__dataMax=rows.length?rows[0].data:null;
- const _oggi=new Date();const _oggiIso=_oggi.getFullYear()+'-'+String(_oggi.getMonth()+1).padStart(2,'0')+'-'+String(_oggi.getDate()).padStart(2,'0');
  const leadSheet=rows.find(r=>r.sezione==='home');
  const lead=leadSheet||rows.find(r=>r.sezione==='news')||rows[0];
  const chiaveLead=lead?chiaveNotizia(lead):null;
@@ -953,7 +1055,17 @@ function renderDati(dati){
  rows.forEach(r=>{const sec=r.sezione==='hp'?'cultura':(r.sezione==='casa'?'economia':r.sezione);if(sec!=='home'&&by[sec]){const k=chiaveNotizia(r);if(!visteSezione[sec].has(k)){visteSezione[sec].add(k);by[sec].push(r)}}});
  Object.keys(by).forEach(sec=>{const el=document.getElementById('lista-'+sec);if(el)el.innerHTML=by[sec].slice(0,sec==='home'?4:10).map(r=>articolo(r,rows.indexOf(r))).join('')});
  if(lead){window.__leadIndex=rows.indexOf(lead);document.getElementById('lead-title').textContent=decodifica(lead.titolo);document.getElementById('lead-text').textContent=decodifica(lead.testo);const _lf=lead.immagine||(String(lead.icona||'').indexOf('http')===0?lead.icona:'');const _lfi=document.getElementById('lead-foto');_lfi.style.display=_lf?'block':'none';if(_lf)_lfi.src=fotoLeggera(_lf);document.getElementById('lead-kicker').textContent=decodifica(lead.tag||'Prima pagina');document.getElementById('lead-ora').textContent=oraNotizia(lead.data);}
+ else{window.__leadIndex=null;document.getElementById('lead-title').textContent='…';document.getElementById('lead-text').textContent='';document.getElementById('lead-ora').textContent='';document.getElementById('lead-foto').style.display='none';}
  renderClassifica(dati.classifica);
+ // Cerca coerente con l'edizione mostrata: allo switch i risultati locali di
+ // ieri vengono ricalcolati su oggi (mai ieri dopo lo switch, indici giusti).
+ if(giornoRenderPrima&&scelta.giorno!==giornoRenderPrima&&campoCerca&&campoCerca.value){
+  const titoloFeed=document.getElementById('titolo-feed');
+  if(!titoloFeed||titoloFeed.style.display==='none')cercaNotizie(campoCerca.value);
+ }
+ // Pannello partita aperto: lo switch non lo chiude e non fa saltare lo scroll.
+ const artAttivo=document.getElementById('screen-articolo');
+ if(pannelloAperto&&(!artAttivo||!artAttivo.classList.contains('active'))&&Math.abs(window.scrollY-scrollPrima)>2)window.scrollTo(0,scrollPrima);
 }
 renderDati(null);
 const DATI_URL = window.EDICOLA_DATI_URL || '';
@@ -970,7 +1082,6 @@ function caricaDati(done){
 }
 function aggiornaData(){const el=document.getElementById('data');if(el)el.textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
 aggiornaData();
-let datiFoglio=null;
 const _caricaOrig=caricaDati;
 caricaDati=function(done){_caricaOrig(function(ok){done&&done(ok);caricaLive();});};
 function caricaLive(){

@@ -84,6 +84,8 @@ article h3{font-size:20px;line-height:1.15}
 .partite .gara{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .partite .hint-form{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-top:3px}
 .partite .formazioni{border-bottom:1px solid var(--soft);padding:4px 0 14px}
+.partite .chiudi-da-pannello{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.partite .chiudi-da-pannello:focus-visible,.partite .gara:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:10px}
 .partite .form-titolo{font-family:Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin:8px 0 10px}
 .partite .form-griglia{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .partite .form-squadra{font-size:15px;font-weight:800;line-height:1.25}
@@ -145,7 +147,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.6</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.7</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -278,7 +280,7 @@ function renderPartite(righe){
   +ordine.map(c=>'<div class="comp">'+esc(c)+'</div>'+gruppi[c].map(r=>{
      const m=String(r.data||'').match(/(\d{2}:\d{2})/);
      const k=chiavePartita(r);
-     return '<div class="gara" role="button" aria-expanded="false" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div class="ora-gara">'+esc(m?m[1]:'')+'</div><div><div class="squadre">'+esc(r.titolo)+'</div>'+(r.testo?'<div class="canale">'+esc(r.testo)+'</div>':'')+'<div class="marcatori-riga" data-gol-key="'+esc(k)+'"></div><div class="hint-form">Formazioni e marcatori \u203a</div></div><div class="risultato" data-live-key="'+esc(k)+'"></div></div><div class="formazioni" data-form-key="'+esc(k)+'" style="display:none"></div>';
+     return '<div class="gara" role="button" tabindex="0" aria-expanded="false" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div class="ora-gara">'+esc(m?m[1]:'')+'</div><div><div class="squadre">'+esc(r.titolo)+'</div>'+(r.testo?'<div class="canale">'+esc(r.testo)+'</div>':'')+'<div class="marcatori-riga" data-gol-key="'+esc(k)+'"></div><div class="hint-form">Formazioni e marcatori \u203a</div></div><div class="risultato" data-live-key="'+esc(k)+'"></div></div><div class="formazioni" data-form-key="'+esc(k)+'" style="display:none"></div>';
    }).join('')).join('')
   +(fonti.length?'<p class="fonte-partite">Fonte: '+fonti.map(r=>'<a href="'+esc(r.fonte)+'" target="_blank" rel="noopener">'+esc(r.tag||'calendario')+'</a>').join(' · ')+'</p>':'');
  window.__partiteOggi=partite; mostraRisultatiSalvati(); ripristinaFormazioniAperte(); aggiornaLive();
@@ -302,7 +304,7 @@ function renderDirettaHome(elenco){
     const gol=htmlMarcatoriRiga(marcatoriDaDettagli(x.ev));
     const aperta=window.__formAperte&&window.__formAperte.has(k);
     const cache=aperta&&window.__formCache?window.__formCache[k]:null;
-    return '<div class="gara" role="button" aria-expanded="'+(aperta?'true':'false')+'" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div>'
+    return '<div class="gara" role="button" tabindex="0" aria-expanded="'+(aperta?'true':'false')+'" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div>'
      +'<div class="comp" style="margin:0 0 2px">'+esc(x.r.tag||'Calcio')+'</div>'
      +'<div class="squadre">'+esc(x.r.titolo)+'</div>'
      +(gol?'<div class="marcatori-riga">'+gol+'</div>':'')
@@ -479,6 +481,38 @@ function toggleFormazioni(el){
  window.__formAperte.add(k);aggiornaHint(true);panels.forEach(panel=>{panel.style.display='block'});
  caricaFormazioni(k,panels[0]);
 }
+
+// v5.7 (Matteo 26/12/2026 16:05 CET): tap su mini campo, etichette modulo o lista
+// panchina chiude il pannello, come "Chiudi formazioni". Vale Prima pagina e Sport.
+// Guardia anti-scroll: se il dito si e' mosso (scroll) o e' una pressione lunga,
+// il click viene ignorato. Tastiera: Invio/Spazio su campo/panchina/riga partita.
+function chiudiFormazioniDaPannello(panel){
+ const k=panel&&panel.getAttribute('data-form-key');if(!k||!window.__formAperte.has(k))return;
+ let gara=null;document.querySelectorAll('[data-gara-key]').forEach(g=>{if(!gara&&g.getAttribute('data-gara-key')===k)gara=g});
+ if(gara){toggleFormazioni(gara);if(document.activeElement&&panel.contains(document.activeElement))gara.focus()}
+}
+let __tapFormStart=null;
+document.addEventListener('pointerdown',e=>{
+ if(e.target.closest&&e.target.closest('.formazioni .chiudi-da-pannello'))
+  __tapFormStart={x:e.clientX,y:e.clientY,t:Date.now()};
+ else __tapFormStart=null;
+},true);
+document.addEventListener('click',e=>{
+ const zona=e.target.closest&&e.target.closest('.formazioni .chiudi-da-pannello');if(!zona)return;
+ if(__tapFormStart){
+  const dx=e.clientX-__tapFormStart.x,dy=e.clientY-__tapFormStart.y;
+  if(Math.hypot(dx,dy)>12||Date.now()-__tapFormStart.t>700){__tapFormStart=null;return} // scroll o long-press: non chiudere
+ }
+ __tapFormStart=null;
+ chiudiFormazioniDaPannello(zona.closest('.formazioni'));
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const zona=e.target.closest&&e.target.closest('.formazioni .chiudi-da-pannello');
+ if(zona){e.preventDefault();chiudiFormazioniDaPannello(zona.closest('.formazioni'));return}
+ const gara=e.target.closest&&e.target.closest('.gara[data-gara-key]');
+ if(gara&&e.target===gara){e.preventDefault();toggleFormazioni(gara)}
+});
 function ripristinaFormazioniAperte(){
  // renderPartite gira ogni minuto: i pannelli aperti restano aperti, senza perdere lo scroll
  window.__formAperte.forEach(k=>{
@@ -611,9 +645,9 @@ function htmlCampo(ordinati){
  // campo la casa (prima formazione mostrata), sotto il campo l'ospite. Mai
  // sovrapposte a portieri/pallini/nomi, a qualsiasi modulo o nome lungo:
  // nome con ellissi, modulo sempre intero a destra.
- const etichetta=(t,cls)=>'<div class="etichetta-campo '+cls+'"><span class="nome-squadra">'+esc(t.team&&t.team.displayName||'')+'</span>'+(t.formation?'<span class="modulo">'+esc(t.formation)+'</span>':'')+'</div>';
+ const etichetta=(t,cls)=>'<div class="etichetta-campo chiudi-da-pannello '+cls+'" title="Tocca per chiudere le formazioni"><span class="nome-squadra">'+esc(t.team&&t.team.displayName||'')+'</span>'+(t.formation?'<span class="modulo">'+esc(t.formation)+'</span>':'')+'</div>';
  return etichetta(ordinati[0],'alta')
-  +'<div class="campo"><div class="linee"></div><div class="meta"></div><div class="cerchio"></div>'
+  +'<div class="campo chiudi-da-pannello" role="button" tabindex="0" aria-label="Chiudi formazioni" title="Tocca per chiudere le formazioni"><div class="linee"></div><div class="meta"></div><div class="cerchio"></div>'
   +'<div class="area alta"></div><div class="area bassa"></div>'
   +casa+ospite+'</div>'
   +etichetta(ordinati[1],'bassa');
@@ -653,11 +687,11 @@ function eEntrato(pl,entrati){
 }
 function htmlElencoPanchina(panchina,entrati){
  if(!panchina.length)return '';
- return '<div class="panchina-titolo">Panchina</div><ul class="panchina-lista">'
+ return '<div class="panchina-blocco chiudi-da-pannello" role="button" tabindex="0" aria-label="Chiudi formazioni" title="Tocca per chiudere le formazioni"><div class="panchina-titolo">Panchina</div><ul class="panchina-lista">'
   +panchina.map(pl=>'<li><span class="num">'+esc(pl.jersey||'')+'</span><span class="nome-panchina">'
    +esc((pl.athlete&&(pl.athlete.displayName||pl.athlete.fullName))||'')+'</span>'
    +(eEntrato(pl,entrati)?'<span class="entrato">IN</span>':'')+'</li>').join('')
-  +'</ul>';
+  +'</ul></div>';
 }
 function htmlPanchina(t,entrati){
  const panchina=(t.roster||[]).filter(x=>!x.starter);

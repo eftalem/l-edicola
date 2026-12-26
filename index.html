@@ -91,6 +91,18 @@ article h3{font-size:20px;line-height:1.15}
 .partite .form-lista{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.5}
 .partite .form-lista .num{font-family:Arial,sans-serif;font-size:11px;font-weight:800;color:var(--muted);display:inline-block;min-width:22px}
 .partite .form-panchina{font-family:Arial,sans-serif;font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:9px}
+.partite .panchina-titolo{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 5px}
+.partite .panchina-lista{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.55}
+.partite .panchina-lista .num{font-family:Arial,sans-serif;font-size:11px;font-weight:800;color:var(--muted);display:inline-block;min-width:24px}
+.partite .panchina-lista .entrato{font-family:Arial,sans-serif;font-size:10px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.04em}
+.partite .eventi{margin-top:14px;border-top:1px solid var(--soft);padding-top:2px}
+.partite .eventi ul{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.5}
+.partite .eventi li{display:flex;gap:8px;align-items:baseline;padding:3px 0}
+.partite .eventi .min{font-family:Arial,sans-serif;font-size:11.5px;font-weight:900;color:var(--red);min-width:42px}
+.partite .eventi .sq{color:var(--muted);font-size:12px}
+.partite .eventi .simbolo{font-family:Arial,sans-serif;font-size:11px;font-weight:900;min-width:18px;text-align:center}
+.partite .cartellino{display:inline-block;width:10px;height:14px;border-radius:2px;vertical-align:-2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.partite .cartellino.giallo{background:#f2c200}.partite .cartellino.rosso{background:#d92323}
 .partite .form-nota{font-size:14px;color:var(--muted);font-style:italic;line-height:1.45;margin:6px 0 2px}
 .partite .form-fonte{font-family:Arial,sans-serif;font-size:11px;color:var(--muted);margin-top:10px}
 .partite .marcatori-riga{font-family:Arial,sans-serif;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
@@ -122,7 +134,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.1</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.2</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -545,13 +557,57 @@ function htmlCampo(ordinati){
   +'<div class="area alta"></div><div class="area bassa"></div>'
   +etichetta(ordinati[0],'alta')+etichetta(ordinati[1],'bassa')+casa+ospite+'</div>';
 }
+function htmlElencoPanchina(panchina){
+ if(!panchina.length)return '';
+ return '<div class="panchina-titolo">Panchina</div><ul class="panchina-lista">'
+  +panchina.map(pl=>'<li><span class="num">'+esc(pl.jersey||'')+'</span>'
+   +esc((pl.athlete&&(pl.athlete.displayName||pl.athlete.fullName))||'')
+   +(pl.subbedIn?' <span class="entrato">entrato</span>':'')+'</li>').join('')
+  +'</ul>';
+}
 function htmlPanchina(t){
  const panchina=(t.roster||[]).filter(x=>!x.starter);
  const coach=t.coach&&(t.coach.displayName||t.coach.fullName||t.coach.name);
  return '<div><div class="form-squadra">'+esc(t.team&&t.team.displayName||'')+'</div>'
-  +(panchina.length?'<div class="form-panchina"><strong>Panchina:</strong> '+panchina.map(pl=>esc((pl.jersey?pl.jersey+' ':'')+((pl.athlete&&(pl.athlete.displayName||pl.athlete.fullName))||''))).join(', ')+'</div>':'')
+  +htmlElencoPanchina(panchina)
   +(coach?'<div class="form-panchina"><strong>Allenatore:</strong> '+esc(coach)+'</div>':'')
   +'</div>';
+}
+// Eventi partita da ESPN keyEvents (verificato 26/12/2026 su Aston Villa-Leeds:
+// sostituzioni participants=[entra,esce], cartellini yellow-card/red-card; i gol
+// restano nella sezione Marcatori sopra il campo, qui non si duplicano).
+function eventiDaKeyEvents(d){
+ const eventi=[];
+ (d.keyEvents||[]).forEach(e=>{
+  if(e.shootout||e.scoringPlay)return; // gol: gia' in Marcatori; rigori finali esclusi
+  const tipo=String((e.type&&e.type.type)||'').toLowerCase();
+  const testo=String(e.text||'');
+  const nomi=(e.participants||[]).map(x=>(x.athlete&&x.athlete.displayName)||'').filter(Boolean);
+  const squadra=(e.team&&e.team.displayName)||'';
+  const minuto=(e.clock&&e.clock.displayValue)||'';
+  const ord=(e.clock&&typeof e.clock.value==='number')?e.clock.value:99999;
+  if(tipo==='substitution'&&nomi.length>=2){
+   eventi.push({minuto:minuto,ord:ord,simbolo:'\u21c4',testo:'Entra '+nomi[0]+', esce '+nomi[1],squadra:squadra});
+  }else if(tipo==='yellow-card'&&nomi.length){
+   eventi.push({minuto:minuto,ord:ord,simbolo:'<span class="cartellino giallo"></span>',testo:nomi[0]+' ammonito',squadra:squadra});
+  }else if(tipo==='red-card'&&nomi.length){
+   eventi.push({minuto:minuto,ord:ord,simbolo:'<span class="cartellino rosso"></span>',testo:nomi[0]+(/second yellow/i.test(testo)?' espulso (doppia ammonizione)':' espulso'),squadra:squadra});
+  }else if(/penalty/.test(tipo)&&/(miss|saved|post|bar|wide|off target)/.test(tipo+' '+testo.toLowerCase())&&nomi.length){
+   eventi.push({minuto:minuto,ord:ord,simbolo:'\u2715',testo:'Rigore sbagliato da '+nomi[0],squadra:squadra});
+  }else if(/disallowed/.test(tipo)){
+   eventi.push({minuto:minuto,ord:ord,simbolo:'VAR',testo:'Gol annullato'+(nomi.length?' a '+nomi[0]:''),squadra:squadra});
+  }else if(/var/.test(tipo)){
+   eventi.push({minuto:minuto,ord:ord,simbolo:'VAR',testo:'Revisione VAR',squadra:squadra});
+  }
+ });
+ return eventi.sort((a,b)=>a.ord-b.ord);
+}
+function htmlEventi(eventi){
+ if(!eventi.length)return '';
+ return '<div class="eventi"><div class="form-titolo">Sostituzioni e cartellini</div><ul>'
+  +eventi.map(e=>'<li><span class="min">'+esc(e.minuto)+'</span><span class="simbolo">'+e.simbolo+'</span><span>'
+   +esc(e.testo)+(e.squadra?' <span class="sq">\u00b7 '+esc(e.squadra)+'</span>':'')+'</span></li>').join('')
+  +'</ul></div>';
 }
 function marcatoriDaKeyEvents(d){
  return (d.keyEvents||[]).filter(e=>e.scoringPlay&&!e.shootout).map(e=>{
@@ -569,7 +625,7 @@ function htmlSquadraFormazione(t){
  return '<div><div class="form-squadra">'+esc(t.team&&t.team.displayName||'')+'</div>'
   +(t.formation?'<div class="form-modulo">Modulo '+esc(t.formation)+'</div>':'<div class="form-modulo">&nbsp;</div>')
   +'<ul class="form-lista">'+titolari.map(p=>'<li><span class="num">'+esc(p.jersey||'')+'</span>'+nome(p)+'</li>').join('')+'</ul>'
-  +(panchina.length?'<div class="form-panchina"><strong>Panchina:</strong> '+panchina.map(p=>esc((p.jersey?p.jersey+' ':'')+((p.athlete&&(p.athlete.displayName||p.athlete.fullName))||''))).join(', ')+'</div>':'')
+  +htmlElencoPanchina(panchina)
   +(coach?'<div class="form-panchina"><strong>Allenatore:</strong> '+esc(coach)+'</div>':'')
   +'</div>';
 }
@@ -589,6 +645,7 @@ async function caricaFormazioni(k,panel){
     if(!resp.ok)continue;
     const d=await resp.json();
     const gol=marcatoriDaKeyEvents(d);
+    const eventi=eventiDaKeyEvents(d);
     const rosters=(d.rosters||[]).filter(t=>(t.roster||[]).some(p=>p.starter));
     if(rosters.length===2&&rosters.every(t=>(t.roster||[]).filter(p=>p.starter).length>=11)){
      const ordinati=rosters.slice().sort((a,b)=>(a.homeAway==='home'?0:1)-(b.homeAway==='home'?0:1));
@@ -597,12 +654,14 @@ async function caricaFormazioni(k,panel){
        +'<div class="form-titolo">Formazioni ufficiali</div>'
        +(campo?campo+'<div class="form-griglia" style="margin-top:12px">'+ordinati.map(htmlPanchina).join('')+'</div>'
               :'<div class="form-griglia">'+ordinati.map(htmlSquadraFormazione).join('')+'</div>')
+       +htmlEventi(eventi)
        +'<p class="form-fonte">Fonte: ESPN (stessa fonte dei risultati live)</p>';
      ufficiali=true;break;
     }
-    if(gol.length&&!html){
+    if((gol.length||eventi.length)&&!html){
      html=htmlMarcatoriPannello(gol)
        +'<div class="form-titolo">Formazioni</div><p class="form-nota">Formazioni ufficiali non ancora disponibili.</p>'
+       +htmlEventi(eventi)
        +'<p class="form-fonte">Fonte: ESPN (stessa fonte dei risultati live)</p>';
     }
    }

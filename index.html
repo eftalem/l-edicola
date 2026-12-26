@@ -81,12 +81,25 @@ article h3{font-size:20px;line-height:1.15}
 .partite .stato-gara{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px}
 .partite .stato-gara.live{color:var(--red)}
 .partite .fonte-partite{font-family:Arial,sans-serif;font-size:11px;color:var(--muted);margin-top:12px}
+.partite .gara{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.partite .hint-form{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-top:3px}
+.partite .formazioni{border-bottom:1px solid var(--soft);padding:4px 0 14px}
+.partite .form-titolo{font-family:Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin:8px 0 10px}
+.partite .form-griglia{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.partite .form-squadra{font-size:15px;font-weight:800;line-height:1.25}
+.partite .form-modulo{font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--muted);margin:2px 0 8px}
+.partite .form-lista{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.5}
+.partite .form-lista .num{font-family:Arial,sans-serif;font-size:11px;font-weight:800;color:var(--muted);display:inline-block;min-width:22px}
+.partite .form-panchina{font-family:Arial,sans-serif;font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:9px}
+.partite .form-nota{font-size:14px;color:var(--muted);font-style:italic;line-height:1.45;margin:6px 0 2px}
+.partite .form-fonte{font-family:Arial,sans-serif;font-size:11px;color:var(--muted);margin-top:10px}
+@media (max-width:380px){.partite .form-griglia{grid-template-columns:1fr}}
 @media (prefers-color-scheme:dark){.partite{background:#1c1c1c}}
 @keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 4.5</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 4.6</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -214,13 +227,14 @@ function renderPartite(righe){
  partite.forEach(r=>{const c=decodifica(r.tag||'Calcio');if(!gruppi[c]){gruppi[c]=[];ordine.push(c)}gruppi[c].push(r)});
  const fonti=[];const visteFonti=new Set();
  partite.forEach(r=>{const k=decodifica(r.tag||'')+'|'+String(r.fonte||'');if(r.fonte&&!visteFonti.has(k)){visteFonti.add(k);fonti.push(r)}});
- el.innerHTML= '<h3>Partite di oggi</h3><div class="nota-orari">Orari italiani · risultati live</div>'
+ el.innerHTML= '<h3>Partite di oggi</h3><div class="nota-orari">Orari italiani · risultati live · tocca una partita per le formazioni</div>'
   +ordine.map(c=>'<div class="comp">'+esc(c)+'</div>'+gruppi[c].map(r=>{
      const m=String(r.data||'').match(/(\d{2}:\d{2})/);
-     return '<div class="gara"><div class="ora-gara">'+esc(m?m[1]:'')+'</div><div><div class="squadre">'+esc(r.titolo)+'</div>'+(r.testo?'<div class="canale">'+esc(r.testo)+'</div>':'')+'</div><div class="risultato" data-live-key="'+esc(chiavePartita(r))+'"></div></div>';
+     const k=chiavePartita(r);
+     return '<div class="gara" role="button" aria-expanded="false" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div class="ora-gara">'+esc(m?m[1]:'')+'</div><div><div class="squadre">'+esc(r.titolo)+'</div>'+(r.testo?'<div class="canale">'+esc(r.testo)+'</div>':'')+'<div class="hint-form">Formazioni \u203a</div></div><div class="risultato" data-live-key="'+esc(k)+'"></div></div><div class="formazioni" data-form-key="'+esc(k)+'" style="display:none"></div>';
    }).join('')).join('')
   +(fonti.length?'<p class="fonte-partite">Fonte: '+fonti.map(r=>'<a href="'+esc(r.fonte)+'" target="_blank" rel="noopener">'+esc(r.tag||'calendario')+'</a>').join(' · ')+'</p>':'');
- window.__partiteOggi=partite; mostraRisultatiSalvati(); aggiornaLive();
+ window.__partiteOggi=partite; mostraRisultatiSalvati(); ripristinaFormazioniAperte(); aggiornaLive();
 }
 
 // ===== Risultati live partite (fonte ESPN, gratuita, fetch diretto dall'app) =====
@@ -293,6 +307,8 @@ async function aggiornaLive(){
    });
   });
   if(!migliore||migliorPunti<3)return; // match incerto: solo orario, mai punteggio altrui
+  window.__eventiPartite=window.__eventiPartite||{};
+  window.__eventiPartite[chiavePartita(r)]={id:migliore.id,codici:codiciLega(r.tag)};
   const html=htmlRisultato(migliore);
   if(!html)return;
   const k=chiavePartita(r);
@@ -303,6 +319,112 @@ async function aggiornaLive(){
 let __liveEventiCache={};
 setInterval(function(){if(!document.hidden)aggiornaLive()},60000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)aggiornaLive()});
+
+
+// ===== Formazioni ufficiali al tap sulla partita (fonte ESPN, stessa dei risultati live) =====
+// ESPN pubblica i roster ufficiali circa un'ora prima del calcio d'inizio (verificato 26/12/2026
+// su Aston Villa-Leeds: 11 titolari, modulo e panchina per entrambe). Prima di allora i roster
+// sono vuoti: in quel caso si dice onestamente "non ancora disponibili", mai probabili dei
+// giornali presentate come ufficiali. Allenatore mostrato solo se la fonte lo fornisce.
+window.__formAperte=window.__formAperte||new Set();
+window.__formCache=window.__formCache||{}; // chiave -> {html,quando,ufficiali}
+function pannelloFormazioni(k){let trovato=null;document.querySelectorAll('[data-form-key]').forEach(el=>{if(el.getAttribute('data-form-key')===k)trovato=el});return trovato}
+function toggleFormazioni(el){
+ const k=el.getAttribute('data-gara-key');const panel=pannelloFormazioni(k);if(!panel)return;
+ if(window.__formAperte.has(k)){window.__formAperte.delete(k);panel.style.display='none';el.setAttribute('aria-expanded','false');return}
+ window.__formAperte.add(k);el.setAttribute('aria-expanded','true');panel.style.display='block';
+ caricaFormazioni(k,panel);
+}
+function ripristinaFormazioniAperte(){
+ // renderPartite gira ogni minuto: i pannelli aperti restano aperti, senza perdere lo scroll
+ window.__formAperte.forEach(k=>{
+  const panel=pannelloFormazioni(k);if(!panel)return;
+  document.querySelectorAll('[data-gara-key]').forEach(el=>{if(el.getAttribute('data-gara-key')===k)el.setAttribute('aria-expanded','true')});
+  panel.style.display='block';
+  const cache=window.__formCache[k];
+  if(cache&&cache.ufficiali){panel.innerHTML=cache.html}
+  else caricaFormazioni(k,panel);
+ });
+}
+async function cercaEventoESPN(r){
+ const noto=(window.__eventiPartite||{})[chiavePartita(r)];
+ if(noto&&noto.id)return noto;
+ const parti=decodifica(r.titolo).split(/\s+[-–—]\s+|\s+vs\.?\s+/i);
+ if(parti.length!==2)return null;
+ const oggi=new Date();const ymd=oggi.getFullYear()+String(oggi.getMonth()+1).padStart(2,'0')+String(oggi.getDate()).padStart(2,'0');
+ const ieri=new Date(oggi.getTime()-86400000);const ymdIeri=ieri.getFullYear()+String(ieri.getMonth()+1).padStart(2,'0')+String(ieri.getDate()).padStart(2,'0');
+ const oraMatch=String(r.data||'').match(/(\d{2}:\d{2})/);
+ const oraNum=(String(r.data||'').match(/(\d{2}):/)||[])[1];
+ let migliore=null,migliorPunti=0;
+ for(const cod of codiciLega(r.tag)){
+  const date=[ymd];if(oraNum&&+oraNum<7)date.push(ymdIeri);
+  for(const data of date){
+   try{
+    const resp=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+cod+'/scoreboard?dates='+data);
+    if(!resp.ok)continue;
+    const d=await resp.json();
+    (d.events||[]).forEach(ev=>{
+     const c=(ev.competitions||[])[0];if(!c||!c.competitors||c.competitors.length<2)return;
+     const casa=c.competitors.find(x=>x.homeAway==='home')||c.competitors[0];
+     const fuori=c.competitors.find(x=>x.homeAway==='away')||c.competitors[1];
+     let punti=punteggioSquadra(parti[0],casa.team.displayName)+punteggioSquadra(parti[1],fuori.team.displayName);
+     const oraEv=new Date(ev.date).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',hour12:false});
+     if(oraMatch&&oraEv===oraMatch[1])punti+=0.5;
+     if(punti>migliorPunti){migliorPunti=punti;migliore={id:ev.id,codici:[cod]}}
+    });
+   }catch(e){}
+  }
+ }
+ if(!migliore||migliorPunti<3)return null;
+ window.__eventiPartite=window.__eventiPartite||{};
+ window.__eventiPartite[chiavePartita(r)]=migliore;
+ return migliore;
+}
+function htmlSquadraFormazione(t){
+ const roster=t.roster||[];
+ const titolari=roster.filter(p=>p.starter).slice().sort((a,b)=>(parseInt(a.formationPlace)||99)-(parseInt(b.formationPlace)||99));
+ const panchina=roster.filter(p=>!p.starter);
+ const nome=p=>esc((p.athlete&&(p.athlete.displayName||p.athlete.fullName))||'');
+ const coach=t.coach&&(t.coach.displayName||t.coach.fullName||t.coach.name);
+ return '<div><div class="form-squadra">'+esc(t.team&&t.team.displayName||'')+'</div>'
+  +(t.formation?'<div class="form-modulo">Modulo '+esc(t.formation)+'</div>':'<div class="form-modulo">&nbsp;</div>')
+  +'<ul class="form-lista">'+titolari.map(p=>'<li><span class="num">'+esc(p.jersey||'')+'</span>'+nome(p)+'</li>').join('')+'</ul>'
+  +(panchina.length?'<div class="form-panchina"><strong>Panchina:</strong> '+panchina.map(p=>esc((p.jersey?p.jersey+' ':'')+((p.athlete&&(p.athlete.displayName||p.athlete.fullName))||''))).join(', ')+'</div>':'')
+  +(coach?'<div class="form-panchina"><strong>Allenatore:</strong> '+esc(coach)+'</div>':'')
+  +'</div>';
+}
+async function caricaFormazioni(k,panel){
+ const cache=window.__formCache[k];
+ if(cache&&cache.ufficiali){panel.innerHTML=cache.html;return}
+ if(cache&&Date.now()-cache.quando<120000){panel.innerHTML=cache.html;return} // non martellare la fonte
+ const r=(window.__partiteOggi||[]).find(x=>chiavePartita(x)===k);
+ if(!r){panel.innerHTML='<p class="form-nota">Formazioni non ancora disponibili.</p>';return}
+ panel.innerHTML='<p class="form-nota">Cerco le formazioni…</p>';
+ let html=null,ufficiali=false;
+ try{
+  const ev=await cercaEventoESPN(r);
+  if(ev){
+   for(const cod of ev.codici){
+    const resp=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+cod+'/summary?event='+encodeURIComponent(ev.id));
+    if(!resp.ok)continue;
+    const d=await resp.json();
+    const rosters=(d.rosters||[]).filter(t=>(t.roster||[]).some(p=>p.starter));
+    if(rosters.length===2&&rosters.every(t=>(t.roster||[]).filter(p=>p.starter).length>=11)){
+     const ordinati=rosters.slice().sort((a,b)=>(a.homeAway==='home'?0:1)-(b.homeAway==='home'?0:1));
+     html='<div class="form-titolo">Formazioni ufficiali</div><div class="form-griglia">'
+       +ordinati.map(htmlSquadraFormazione).join('')+'</div>'
+       +'<p class="form-fonte">Fonte: ESPN (stessa fonte dei risultati live)</p>';
+     ufficiali=true;break;
+    }
+   }
+  }
+ }catch(e){/* fonte giu': messaggio onesto sotto */}
+ if(!html){
+  html='<div class="form-titolo">Formazioni</div><p class="form-nota">Formazioni ufficiali non ancora disponibili: di solito escono circa un\'ora prima del calcio d\'inizio. Tocca di nuovo la partita più tardi per ricontrollare.</p><p class="form-fonte">Fonte: ESPN (stessa fonte dei risultati live)</p>';
+ }
+ window.__formCache[k]={html:html,quando:Date.now(),ufficiali:ufficiali};
+ if(window.__formAperte.has(k)){const p2=pannelloFormazioni(k);if(p2){p2.style.display='block';p2.innerHTML=html}}
+}
 
 function renderDati(dati){
  if(dati&&dati.notizie&&dati.notizie.some(r=>r.sezione==='home'))datiFoglio=dati;

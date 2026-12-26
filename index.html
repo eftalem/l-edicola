@@ -134,7 +134,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.2</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 5.3</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -557,19 +557,52 @@ function htmlCampo(ordinati){
   +'<div class="area alta"></div><div class="area bassa"></div>'
   +etichetta(ordinati[0],'alta')+etichetta(ordinati[1],'bassa')+casa+ospite+'</div>';
 }
-function htmlElencoPanchina(panchina){
+// Badge "entrato" SOLO per sostituzioni reali (bug 26/12/2026 Tottenham-Bournemouth
+// pre-partita: ESPN pre-match da' subbedIn={didSub:false}, un oggetto truthy in JS,
+// quindi il vecchio controllo pl.subbedIn marcava tutta la panchina). Ora: partita
+// iniziata/finita E (evento substitution in keyEvents con quel giocatore entrante,
+// OPPURE subbedIn booleanamente vero/didSub vero con play di sostituzione e minuto).
+function entratiReali(d){
+ const stato=String((((d.header||{}).competitions||[])[0]||{}).status&&(((d.header||{}).competitions||[])[0].status.type||{}).state||'').toLowerCase();
+ const entrati=new Set();
+ if(stato==='pre')return entrati; // pre-partita: nessuno e' entrato, mai badge
+ (d.keyEvents||[]).forEach(e=>{
+  if(String((e.type&&e.type.type)||'').toLowerCase()!=='substitution')return;
+  const primo=(e.participants||[])[0]||{};const atleta=primo.athlete||{};
+  if(atleta.id)entrati.add('id:'+atleta.id);
+  if(atleta.displayName)entrati.add('nome:'+atleta.displayName.toLowerCase());
+ });
+ (d.rosters||[]).forEach(t=>(t.roster||[]).forEach(pl=>{
+  const si=pl.subbedIn;
+  const vero=(si===true)||(si&&typeof si==='object'&&si.didSub===true);
+  const playSub=(pl.plays||[]).some(x=>x.substitution&&x.clock&&x.clock.displayValue);
+  if(vero&&playSub){
+   const atleta=pl.athlete||{};
+   if(atleta.id)entrati.add('id:'+atleta.id);
+   if(atleta.displayName)entrati.add('nome:'+atleta.displayName.toLowerCase());
+  }
+ }));
+ return entrati;
+}
+function eEntrato(pl,entrati){
+ if(!entrati||!entrati.size)return false;
+ const atleta=pl.athlete||{};
+ return (atleta.id&&entrati.has('id:'+atleta.id))
+  ||(atleta.displayName&&entrati.has('nome:'+atleta.displayName.toLowerCase()));
+}
+function htmlElencoPanchina(panchina,entrati){
  if(!panchina.length)return '';
  return '<div class="panchina-titolo">Panchina</div><ul class="panchina-lista">'
   +panchina.map(pl=>'<li><span class="num">'+esc(pl.jersey||'')+'</span>'
    +esc((pl.athlete&&(pl.athlete.displayName||pl.athlete.fullName))||'')
-   +(pl.subbedIn?' <span class="entrato">entrato</span>':'')+'</li>').join('')
+   +(eEntrato(pl,entrati)?' <span class="entrato">entrato</span>':'')+'</li>').join('')
   +'</ul>';
 }
-function htmlPanchina(t){
+function htmlPanchina(t,entrati){
  const panchina=(t.roster||[]).filter(x=>!x.starter);
  const coach=t.coach&&(t.coach.displayName||t.coach.fullName||t.coach.name);
  return '<div><div class="form-squadra">'+esc(t.team&&t.team.displayName||'')+'</div>'
-  +htmlElencoPanchina(panchina)
+  +htmlElencoPanchina(panchina,entrati)
   +(coach?'<div class="form-panchina"><strong>Allenatore:</strong> '+esc(coach)+'</div>':'')
   +'</div>';
 }
@@ -616,7 +649,7 @@ function marcatoriDaKeyEvents(d){
   return {minuto:(e.clock&&e.clock.displayValue)||'',nome:nome,squadra:(e.team&&e.team.displayName)||'',nota:notaGol((e.type&&(e.type.text+' '+(e.type.type||'')))||'',false,false)};
  }).filter(g=>g.nome);
 }
-function htmlSquadraFormazione(t){
+function htmlSquadraFormazione(t,entrati){
  const roster=t.roster||[];
  const titolari=roster.filter(p=>p.starter).slice().sort((a,b)=>(parseInt(a.formationPlace)||99)-(parseInt(b.formationPlace)||99));
  const panchina=roster.filter(p=>!p.starter);
@@ -625,7 +658,7 @@ function htmlSquadraFormazione(t){
  return '<div><div class="form-squadra">'+esc(t.team&&t.team.displayName||'')+'</div>'
   +(t.formation?'<div class="form-modulo">Modulo '+esc(t.formation)+'</div>':'<div class="form-modulo">&nbsp;</div>')
   +'<ul class="form-lista">'+titolari.map(p=>'<li><span class="num">'+esc(p.jersey||'')+'</span>'+nome(p)+'</li>').join('')+'</ul>'
-  +htmlElencoPanchina(panchina)
+  +htmlElencoPanchina(panchina,entrati)
   +(coach?'<div class="form-panchina"><strong>Allenatore:</strong> '+esc(coach)+'</div>':'')
   +'</div>';
 }
@@ -650,10 +683,11 @@ async function caricaFormazioni(k,panel){
     if(rosters.length===2&&rosters.every(t=>(t.roster||[]).filter(p=>p.starter).length>=11)){
      const ordinati=rosters.slice().sort((a,b)=>(a.homeAway==='home'?0:1)-(b.homeAway==='home'?0:1));
      const campo=htmlCampo(ordinati);
+     const entrati=entratiReali(d);
      html=htmlMarcatoriPannello(gol)
        +'<div class="form-titolo">Formazioni ufficiali</div>'
-       +(campo?campo+'<div class="form-griglia" style="margin-top:12px">'+ordinati.map(htmlPanchina).join('')+'</div>'
-              :'<div class="form-griglia">'+ordinati.map(htmlSquadraFormazione).join('')+'</div>')
+       +(campo?campo+'<div class="form-griglia" style="margin-top:12px">'+ordinati.map(t=>htmlPanchina(t,entrati)).join('')+'</div>'
+              :'<div class="form-griglia">'+ordinati.map(t=>htmlSquadraFormazione(t,entrati)).join('')+'</div>')
        +htmlEventi(eventi)
        +'<p class="form-fonte">Fonte: ESPN (stessa fonte dei risultati live)</p>';
      ufficiali=true;break;

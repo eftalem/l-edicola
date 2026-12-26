@@ -17,7 +17,7 @@
 <style>
 :root{--paper:#f7f2e7;--ink:#17130c;--muted:#6f675a;--rule:#17130c;--soft:#ddd2bd;--red:#a31621;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif;overscroll-behavior-y:none}
 .phone{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--paper);padding:calc(8px + var(--safe-top)) clamp(14px,4.5vw,18px) calc(86px + var(--safe-bottom))}
 .toprule{border-top:4px solid var(--rule);border-bottom:1px solid var(--rule);padding:6px 0;display:flex;justify-content:space-between;font-family:Arial,sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
 .masthead{text-align:center;padding:12px 0 8px;border-bottom:3px double var(--rule)}
@@ -70,7 +70,18 @@ article h3{font-size:20px;line-height:1.15}
 .partite{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 18px rgba(20,20,20,.06);margin-top:14px}
 .partite h3{font-size:20px;margin:0}
 .partite .nota-orari{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
-.partite .comp{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:14px 0 4px}
+.partite .comp{display:flex;align-items:center;gap:10px;font-family:Arial,sans-serif;font-size:14px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin:16px 0 6px;padding:7px 10px;background:#f4ead6;border-left:5px solid var(--red);border-radius:11px;line-height:1.15}
+.partite .comp .logo-comp{width:34px;height:34px;flex:none;object-fit:contain;background:#fff;border:1px solid var(--soft);border-radius:9px;padding:3px}
+.partite .comp .nome-comp{min-width:0;overflow-wrap:anywhere}
+.diretta-home .comp{font-size:12.5px;padding:6px 8px;margin:0 0 5px!important}
+.diretta-home .comp .logo-comp{width:29px;height:29px;border-radius:8px}
+.partite .comp-dettaglio{margin:2px 0 12px}
+#pull-refresh{position:fixed;z-index:80;left:50%;top:calc(10px + var(--safe-top));transform:translate(-50%,-64px);display:flex;align-items:center;gap:8px;background:rgba(23,19,12,.92);color:#fff;font-family:Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .18s ease}
+#pull-refresh .freccia{display:inline-block;font-size:16px;line-height:1;color:#fff;transition:transform .15s ease}
+#pull-refresh.pronto .freccia{transform:rotate(180deg)}
+#pull-refresh.aggiorna .freccia{animation:gira .75s linear infinite}
+.phone.pull-attivo{transition:none;will-change:transform}
+.phone.pull-ritorno{transition:transform .28s cubic-bezier(.2,.8,.25,1)}
 .partite .gara{display:grid;grid-template-columns:48px 1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--soft);align-items:baseline}
 .partite .gara:last-of-type{border-bottom:0}
 .partite .ora-gara{font-family:Arial,sans-serif;font-size:15px;font-weight:900;color:var(--red)}
@@ -158,13 +169,13 @@ article h3{font-size:20px;line-height:1.15}
 .diretta-home .punto-live{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;animation:pulsaLive 1.6s ease-in-out infinite}
 @keyframes pulsaLive{0%,100%{opacity:1}50%{opacity:.35}}
 .diretta-home .gara{grid-template-columns:1fr auto;padding:8px 0}
-@media (prefers-color-scheme:dark){.partite{background:#1c1c1c}}
+@media (prefers-color-scheme:dark){.partite{background:#1c1c1c}.partite .comp{background:#2b2b2b;color:#fff}.partite .comp .logo-comp{background:#fff;border-color:#444}}
 
 @keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
 </style></head>
-<body><main class="phone">
-<div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.3</p></header>
+<body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
+<div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.4</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -277,6 +288,30 @@ function cercaNotizie(q){const norm=t=>String(t||'').toLowerCase().normalize('NF
 function tornaIndietro(){vai(ultimaSezione==='articolo'?'home':ultimaSezione);requestAnimationFrame(()=>window.scrollTo(0,window.__scrollSalvato||0))}
 const fallbackNotizie=[]; // Nessuna notizia nel codice: i contenuti arrivano solo dal foglio Google, aggiornato dalla redazione.
 
+// Loghi ufficiali competizioni via ESPN league logos (verificati 26/12/2026).
+// Fallback: solo nome, nessun logo generico se competizione non riconosciuta o immagine errore.
+const LOGHI_COMPETIZIONI=[
+ [/conference league/,20296],[/europa league/,2310],[/champions league/,2],
+ [/serie b/,99],[/serie a/,12],[/premier league/,23],[/bundesliga/,10],
+ [/ligue 1/,9],[/la ?liga/,15],
+ [/nations league/,2395],[/qualificazioni.*(europe|euro)|euro.*qualificazioni|european championship qualifying/,56],
+ [/qualificazioni.*mondial|mondial.*qualificazioni|world cup qualifying/,67],
+ [/campionato europeo|europei|uefa euro|european championship/,74],
+ [/mondiali|world cup|coppa del mondo/,4],
+ [/amichevol|friendly/,53],[/nazional/,53]
+];
+function logoCompetizione(tag){
+ const t=normSquadra(tag||'');
+ const trovato=LOGHI_COMPETIZIONI.find(x=>x[0].test(t));
+ return trovato?'https://a.espncdn.com/i/leaguelogos/soccer/500/'+trovato[1]+'.png':'';
+}
+function htmlCompetizione(tag,classeExtra){
+ const nome=decodifica(tag||'Calcio');
+ const logo=logoCompetizione(nome);
+ return '<div class="comp'+(classeExtra?' '+classeExtra:'')+'">'
+  +(logo?'<img class="logo-comp" src="'+esc(logo)+'" alt="Logo '+esc(nome)+'" loading="lazy" decoding="async" onerror="this.remove()">':'')
+  +'<span class="nome-comp">'+esc(nome)+'</span></div>';
+}
 function renderPartite(righe){
  const el=document.getElementById('blocco-partite');if(!el)return;
  const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');
@@ -294,7 +329,7 @@ function renderPartite(righe){
  const fonti=[];const visteFonti=new Set();
  partite.forEach(r=>{const k=decodifica(r.tag||'')+'|'+String(r.fonte||'');if(r.fonte&&!visteFonti.has(k)){visteFonti.add(k);fonti.push(r)}});
  el.innerHTML= '<h3>Partite di oggi</h3><div class="nota-orari">Orari italiani · risultati live · tocca una partita per formazioni e marcatori</div>'
-  +ordine.map(c=>'<div class="comp">'+esc(c)+'</div>'+gruppi[c].map(r=>{
+  +ordine.map(c=>htmlCompetizione(c)+gruppi[c].map(r=>{
      const m=String(r.data||'').match(/(\d{2}:\d{2})/);
      const k=chiavePartita(r);
      return '<div class="gara" role="button" tabindex="0" aria-expanded="false" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div class="ora-gara">'+esc(m?m[1]:'')+'</div><div><div class="squadre">'+esc(r.titolo)+'</div>'+(r.testo?'<div class="canale">'+esc(r.testo)+'</div>':'')+'<div class="marcatori-riga" data-gol-key="'+esc(k)+'"></div><div class="hint-form">Formazioni e marcatori \u203a</div></div><div class="risultato" data-live-key="'+esc(k)+'"></div></div><div class="formazioni" data-form-key="'+esc(k)+'" style="display:none"></div>';
@@ -322,7 +357,7 @@ function renderDirettaHome(elenco){
     const aperta=window.__formAperte&&window.__formAperte.has(k);
     const cache=aperta&&window.__formCache?window.__formCache[k]:null;
     return '<div class="gara" role="button" tabindex="0" aria-expanded="'+(aperta?'true':'false')+'" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div>'
-     +'<div class="comp" style="margin:0 0 2px">'+esc(x.r.tag||'Calcio')+'</div>'
+     +htmlCompetizione(x.r.tag||'Calcio')
      +'<div class="squadre">'+esc(x.r.titolo)+'</div>'
      +(gol?'<div class="marcatori-riga">'+gol+'</div>':'')
      +'<div class="hint-form">'+(aperta?'Chiudi formazioni':'Formazioni e marcatori')+' \u203a</div></div>'
@@ -418,7 +453,7 @@ function htmlMarcatoriPannello(gol){
   +'</ul></div>';
 }
 let __liveUltimoFetch={};
-async function aggiornaLive(){
+async function aggiornaLive(forza){
  const partite=(window.__partiteOggi||[]).filter(r=>!/^nessuna partita/i.test(String(r.titolo||'')));
  if(document.hidden)return;
  if(!partite.length){renderDirettaHome([]);return}
@@ -429,7 +464,7 @@ async function aggiornaLive(){
  const eventiPerCodice={};let risposteOk=0;
  await Promise.all([...richieste.keys()].map(async chiave=>{
   const [cod,data]=chiave.split('|');
-  if(Date.now()-(__liveUltimoFetch[chiave]||0)<45000&&__liveEventiCache[chiave]){eventiPerCodice[chiave]=__liveEventiCache[chiave];risposteOk++;return}
+  if(!forza&&Date.now()-(__liveUltimoFetch[chiave]||0)<45000&&__liveEventiCache[chiave]){eventiPerCodice[chiave]=__liveEventiCache[chiave];risposteOk++;return}
   try{
    const resp=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+cod+'/scoreboard?dates='+data);
    if(!resp.ok)return;
@@ -861,6 +896,7 @@ async function caricaFormazioni(k,panel){
  if(cache&&!cache.ufficiali&&Date.now()-cache.quando<120000){pannelliFormazioni(k).forEach(p2=>{p2.innerHTML=cache.html});return} // non martellare la fonte
  const r=(window.__partiteOggi||[]).find(x=>chiavePartita(x)===k);
  if(!r){panel.innerHTML='<p class="form-nota">Formazioni non ancora disponibili.</p>';return}
+ const intestazioneCompetizione=htmlCompetizione(r.tag||'Calcio','comp-dettaglio');
  if(!panel.innerHTML||panel.innerHTML.indexOf('form-nota')>=0)panel.innerHTML='<p class="form-nota">Cerco le formazioni…</p>';
  let html=null,ufficiali=false;
  try{
@@ -877,7 +913,7 @@ async function caricaFormazioni(k,panel){
      const ordinati=rosters.slice().sort((a,b)=>(a.homeAway==='home'?0:1)-(b.homeAway==='home'?0:1));
      const dettagli=dettagliGiocatori(d);
      const campo=htmlCampo(ordinati,dettagli);
-     html=htmlMarcatoriPannello(gol)
+     html=intestazioneCompetizione+htmlMarcatoriPannello(gol)
        +'<div class="form-titolo">Formazioni ufficiali</div>'
        +(campo?campo+'<div class="form-griglia" style="margin-top:12px">'+ordinati.map(t=>htmlPanchina(t,dettagli)).join('')+'</div>'
               :'<div class="form-griglia">'+ordinati.map(t=>htmlSquadraFormazione(t,dettagli)).join('')+'</div>')
@@ -886,7 +922,7 @@ async function caricaFormazioni(k,panel){
      ufficiali=true;break;
     }
     if((gol.length||eventi.length)&&!html){
-     html=htmlMarcatoriPannello(gol)
+     html=intestazioneCompetizione+htmlMarcatoriPannello(gol)
        +'<div class="form-titolo">Formazioni</div><p class="form-nota">Formazioni ufficiali non ancora disponibili.</p>'
        +htmlEventi(eventi)
        +'<p class="form-fonte">Fonte: ESPN (stessa fonte dei risultati live)</p>';
@@ -895,7 +931,7 @@ async function caricaFormazioni(k,panel){
   }
  }catch(e){/* fonte giu': messaggio onesto sotto */}
  if(!html){
-  html='<div class="form-titolo">Formazioni</div><p class="form-nota">Formazioni ufficiali non ancora disponibili: di solito escono circa un\'ora prima del calcio d\'inizio. Tocca di nuovo la partita più tardi per ricontrollare.</p><p class="form-fonte">Fonte: ESPN (stessa fonte dei risultati live)</p>';
+  html=intestazioneCompetizione+'<div class="form-titolo">Formazioni</div><p class="form-nota">Formazioni ufficiali non ancora disponibili: di solito escono circa un\'ora prima del calcio d\'inizio. Tocca di nuovo la partita più tardi per ricontrollare.</p><p class="form-fonte">Fonte: ESPN (stessa fonte dei risultati live)</p>';
  }
  window.__formCache[k]={html:html,quando:Date.now(),ufficiali:ufficiali};
  if(window.__formAperte.has(k)){pannelliFormazioni(k).forEach(p2=>{p2.style.display='block';p2.innerHTML=html})}
@@ -938,10 +974,6 @@ function caricaDati(done){
  script.onerror=function(){cleanup();done&&done(false)};
  script.src=DATI_URL+(DATI_URL.indexOf('?')>=0?'&':'?')+'callback='+cb;
  document.head.appendChild(script);
-}
-function aggiornaContenuti(btn){
- const old=btn.textContent; btn.disabled=true; btn.textContent='↻ Aggiorno…';
- caricaDati(function(ok){ btn.disabled=false; btn.textContent=ok?'✓ Aggiornato':'↻ Riprova'; setTimeout(function(){btn.textContent=old},1800); });
 }
 function aggiornaData(){const el=document.getElementById('data');if(el)el.textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
 aggiornaData();
@@ -988,6 +1020,82 @@ caricaDati();
 // Aggiornamento automatico ogni minuto: rilegge il foglio e sostituisce i contenuti,
 // così le notizie entrate con il controllo orario compaiono da sole. Salta se stai leggendo un articolo.
 setInterval(function(){ aggiornaData(); if(!document.getElementById('screen-articolo').classList.contains('active')) caricaDati(); },60000);
+// Pull-to-refresh stile iOS (Matteo 26/12/2026 23:57 CET): solo a inizio pagina,
+// in tutte le sezioni (non nell'articolo), aggiorna dati e live sul posto senza reload.
+// Sostituisce il tasto Aggiorna, rimosso. Il movimento >12px non chiude pannelli partita
+// (guardia anti-scroll esistente) e lo scroll normale non viene toccato.
+(function(){
+ const indicatore=document.getElementById('pull-refresh');
+ const testo=document.getElementById('pull-testo');
+ const phone=document.querySelector('.phone');
+ if(!indicatore||!phone)return;
+ const SOGLIA=74,MAX=104;
+ let startX=0,startY=0,attivo=false,trascinando=false,aggiornando=false,distanza=0;
+ function sezioneArticolo(){const a=document.getElementById('screen-articolo');return a&&a.classList.contains('active')}
+ function mostra(d){
+  distanza=Math.max(0,Math.min(MAX,d));
+  const visibile=distanza>4||aggiornando;
+  indicatore.style.opacity=visibile?'1':'0';
+  indicatore.style.transform='translate(-50%,'+(aggiornando?0:(-64+Math.min(64,distanza)))+'px)';
+  indicatore.classList.toggle('pronto',!aggiornando&&distanza>=SOGLIA);
+  if(!aggiornando)testo.textContent=distanza>=SOGLIA?'Lascia per aggiornare':'Tira per aggiornare';
+  phone.style.transform=distanza?'translateY('+(distanza*.55)+'px)':'';
+ }
+ function chiudi(){
+  attivo=false;trascinando=false;
+  phone.classList.remove('pull-attivo');phone.classList.add('pull-ritorno');
+  mostra(0);
+  setTimeout(()=>{phone.classList.remove('pull-ritorno');phone.style.transform=''},300);
+ }
+ document.addEventListener('touchstart',e=>{
+  if(aggiornando||sezioneArticolo()||window.scrollY>0||e.touches.length!==1)return;
+  const t=e.target;
+  if(t.closest&&t.closest('input,textarea,select,nav'))return;
+  startX=e.touches[0].clientX;startY=e.touches[0].clientY;attivo=true;trascinando=false;distanza=0;
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{
+  if(!attivo||aggiornando||e.touches.length!==1)return;
+  const dx=e.touches[0].clientX-startX,dy=e.touches[0].clientY-startY;
+  if(!trascinando){
+   if(dy<8||Math.abs(dx)>Math.abs(dy)) {if(dy<-8||Math.abs(dx)>24)attivo=false;return}
+   if(window.scrollY>0){attivo=false;return}
+   trascinando=true;phone.classList.add('pull-attivo');phone.classList.remove('pull-ritorno');
+  }
+  if(dy<=0){mostra(0);return}
+  e.preventDefault();
+  mostra(dy*.72);
+ },{passive:false});
+ function fine(){
+  if(!attivo)return;
+  const deveAggiornare=trascinando&&distanza>=SOGLIA&&!aggiornando;
+  attivo=false;trascinando=false;
+  if(!deveAggiornare){chiudi();return}
+  aggiornando=true;
+  indicatore.classList.remove('pronto');indicatore.classList.add('aggiorna');
+  indicatore.querySelector('.freccia').textContent='↻';
+  testo.textContent='Aggiorno…';
+  phone.classList.remove('pull-attivo');phone.classList.add('pull-ritorno');
+  distanza=58;mostra(58);
+  let finito=false;
+  const completa=ok=>{
+   if(finito)return;finito=true;
+   indicatore.classList.remove('aggiorna');
+   indicatore.querySelector('.freccia').textContent=ok?'✓':'↓';
+   testo.textContent=ok?'Aggiornato':'Riprova';
+   setTimeout(()=>{
+    aggiornando=false;chiudi();
+    indicatore.querySelector('.freccia').textContent='↓';
+   },650);
+  };
+  try{
+   aggiornaData();
+   caricaDati(ok=>{aggiornaLive(true);completa(ok)});
+   setTimeout(()=>completa(true),12000);
+  }catch(err){completa(false)}
+ }
+ document.addEventListener('touchend',fine,{passive:true});
+ document.addEventListener('touchcancel',()=>{if(!aggiornando)chiudi()},{passive:true});
+})();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 
 

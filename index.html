@@ -112,15 +112,21 @@ article h3{font-size:20px;line-height:1.15}
 .partite .giocatore .pallino{width:25px;height:25px;margin:0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.92);box-shadow:0 1px 5px rgba(0,0,0,.4);font-family:Arial,sans-serif;font-size:10.5px;font-weight:900;line-height:22px}
 .partite .giocatore .cognome{display:block;margin-top:1px;font-family:Arial,sans-serif;font-size:9px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:380px){.partite .form-griglia{grid-template-columns:1fr}.partite .giocatore{width:58px}.partite .giocatore .cognome{font-size:8.5px}}
+.diretta-home{margin-top:16px;padding:14px 16px 8px}
+.diretta-home h3{font-size:18px;display:flex;align-items:center;gap:8px}
+.diretta-home .punto-live{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;animation:pulsaLive 1.6s ease-in-out infinite}
+@keyframes pulsaLive{0%,100%{opacity:1}50%{opacity:.35}}
+.diretta-home .gara{grid-template-columns:1fr auto;padding:8px 0}
 @media (prefers-color-scheme:dark){.partite{background:#1c1c1c}}
 @keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 4.7</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 4.8</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
+<div class="partite diretta-home" id="diretta-home" style="display:none"></div>
 <hr class="rule">
 <div class="cols">
 </div>
@@ -234,12 +240,12 @@ function renderPartite(righe){
  const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');
  const partite=(righe||[]).filter(r=>r.sezione==='partite'&&String(r.data||'').slice(0,10)===oggiIso)
    .slice().sort((a,b)=>String(a.data).localeCompare(String(b.data)));
- if(!partite.length){el.style.display='none';el.innerHTML='';return}
+ if(!partite.length){el.style.display='none';el.innerHTML='';window.__partiteOggi=[];renderDirettaHome([]);return}
  el.style.display='block';
  const nessuna=partite.find(r=>/^nessuna partita/i.test(String(r.titolo||'')));
  if(nessuna&&partite.length===1){
   el.innerHTML='<h3>Partite di oggi</h3><div class="nota-orari">Orari italiani</div><p style="margin:12px 0 0;font-size:15.5px;line-height:1.45">'+esc(nessuna.titolo)+(nessuna.testo?'<br><span style="color:var(--muted)">'+esc(nessuna.testo)+'</span>':'')+'</p>'+(nessuna.fonte?'<p class="fonte-partite">Fonte: <a href="'+esc(nessuna.fonte)+'" target="_blank" rel="noopener">calendario</a></p>':'');
-  return;
+  window.__partiteOggi=[];renderDirettaHome([]);return;
  }
  const ordine=[];const gruppi={};
  partite.forEach(r=>{const c=decodifica(r.tag||'Calcio');if(!gruppi[c]){gruppi[c]=[];ordine.push(c)}gruppi[c].push(r)});
@@ -253,6 +259,37 @@ function renderPartite(righe){
    }).join('')).join('')
   +(fonti.length?'<p class="fonte-partite">Fonte: '+fonti.map(r=>'<a href="'+esc(r.fonte)+'" target="_blank" rel="noopener">'+esc(r.tag||'calendario')+'</a>').join(' · ')+'</p>':'');
  window.__partiteOggi=partite; mostraRisultatiSalvati(); ripristinaFormazioniAperte(); aggiornaLive();
+}
+
+// ===== In diretta ora in Prima pagina (v4.8, richiesta Matteo 26/12/2026 15:11 CET) =====
+// Solo partite in corso in quel momento: se nessuna e' in diretta il blocco non esiste
+// in pagina (display none, nessun vuoto). Aggiornato da aggiornaLive ogni minuto:
+// appare al calcio d'inizio e sparisce da solo a partita finita.
+function renderDirettaHome(elenco){
+ const el=document.getElementById('diretta-home');if(!el)return;
+ if(!elenco||!elenco.length){el.style.display='none';el.innerHTML='';return}
+ el.style.display='block';
+ el.innerHTML='<h3><span class="punto-live"></span>In diretta ora</h3>'
+  +elenco.map(x=>{
+    const k=chiavePartita(x.r);
+    const gol=htmlMarcatoriRiga(marcatoriDaDettagli(x.ev));
+    return '<div class="gara" role="button" data-gara-key="'+esc(k)+'" onclick="vaiPartitaLive(this)"><div>'
+     +'<div class="comp" style="margin:0 0 2px">'+esc(x.r.tag||'Calcio')+'</div>'
+     +'<div class="squadre">'+esc(x.r.titolo)+'</div>'
+     +(gol?'<div class="marcatori-riga">'+gol+'</div>':'')
+     +'<div class="hint-form">Formazioni e marcatori \u203a</div></div>'
+     +'<div class="risultato">'+htmlRisultato(x.ev)+'</div></div>';
+  }).join('');
+}
+function vaiPartitaLive(el){
+ const k=el.getAttribute('data-gara-key');
+ vai('sport');
+ setTimeout(()=>{
+  let gara=null;document.querySelectorAll('#blocco-partite [data-gara-key]').forEach(g=>{if(g.getAttribute('data-gara-key')===k)gara=g});
+  if(!gara)return;
+  gara.scrollIntoView({behavior:'smooth',block:'start'});
+  if(!window.__formAperte.has(k))toggleFormazioni(gara);
+ },60);
 }
 
 // ===== Risultati live partite (fonte ESPN, gratuita, fetch diretto dall'app) =====
@@ -311,22 +348,24 @@ function htmlMarcatoriPannello(gol){
 let __liveUltimoFetch={};
 async function aggiornaLive(){
  const partite=(window.__partiteOggi||[]).filter(r=>!/^nessuna partita/i.test(String(r.titolo||'')));
- if(!partite.length||document.hidden)return;
+ if(document.hidden)return;
+ if(!partite.length){renderDirettaHome([]);return}
  const oggi=new Date();const ymd=oggi.getFullYear()+String(oggi.getMonth()+1).padStart(2,'0')+String(oggi.getDate()).padStart(2,'0');
  const ieri=new Date(oggi.getTime()-86400000);const ymdIeri=ieri.getFullYear()+String(ieri.getMonth()+1).padStart(2,'0')+String(ieri.getDate()).padStart(2,'0');
  const richieste=new Map();
  partite.forEach(r=>{const ora=(String(r.data||'').match(/(\d{2}):/)||[])[1];codiciLega(r.tag).forEach(cod=>{richieste.set(cod+'|'+ymd,cod);if(ora&&+ora<7)richieste.set(cod+'|'+ymdIeri,cod)})});
- const eventiPerCodice={};
+ const eventiPerCodice={};let risposteOk=0;
  await Promise.all([...richieste.keys()].map(async chiave=>{
   const [cod,data]=chiave.split('|');
-  if(Date.now()-(__liveUltimoFetch[chiave]||0)<45000&&__liveEventiCache[chiave]){eventiPerCodice[chiave]=__liveEventiCache[chiave];return}
+  if(Date.now()-(__liveUltimoFetch[chiave]||0)<45000&&__liveEventiCache[chiave]){eventiPerCodice[chiave]=__liveEventiCache[chiave];risposteOk++;return}
   try{
    const resp=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+cod+'/scoreboard?dates='+data);
    if(!resp.ok)return;
    const d=await resp.json();const ev=d.events||[];
-   __liveUltimoFetch[chiave]=Date.now();__liveEventiCache[chiave]=ev;eventiPerCodice[chiave]=ev;
+   __liveUltimoFetch[chiave]=Date.now();__liveEventiCache[chiave]=ev;eventiPerCodice[chiave]=ev;risposteOk++;
   }catch(e){/* fonte giu': restano orari/risultati salvati, nessun errore visibile */}
  }));
+ const inDiretta=[];
  partite.forEach(r=>{
   const parti=decodifica(r.titolo).split(/\s+[-–—]\s+|\s+vs\.?\s+/i);
   if(parti.length!==2)return;
@@ -348,6 +387,8 @@ async function aggiornaLive(){
   if(!migliore||migliorPunti<3)return; // match incerto: solo orario, mai punteggio altrui
   window.__eventiPartite=window.__eventiPartite||{};
   window.__eventiPartite[chiavePartita(r)]={id:migliore.id,codici:codiciLega(r.tag)};
+  const compLive=(migliore.competitions||[])[0];
+  if(compLive&&compLive.status&&compLive.status.type&&compLive.status.type.state==='in')inDiretta.push({r:r,ev:migliore});
   const html=htmlRisultato(migliore);
   if(!html)return;
   const k=chiavePartita(r);
@@ -357,6 +398,9 @@ async function aggiornaLive(){
   document.querySelectorAll('[data-gol-key]').forEach(el=>{if(el.getAttribute('data-gol-key')===k)el.innerHTML=golHtml});
   if(golHtml)salvaRisultato(k+'|gol',golHtml); // anche i marcatori restano tutto il giorno
  });
+ // Se la fonte non ha risposto affatto, lascia il blocco com'era (niente sparizioni a vuoto);
+ // altrimenti mostra solo le partite in corso adesso, o nascondi tutto se non ce ne sono.
+ if(risposteOk>0)renderDirettaHome(inDiretta);
 }
 let __liveEventiCache={};
 setInterval(function(){if(!document.hidden)aggiornaLive()},60000);

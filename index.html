@@ -122,7 +122,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 4.8</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 4.9</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -265,31 +265,35 @@ function renderPartite(righe){
 // Solo partite in corso in quel momento: se nessuna e' in diretta il blocco non esiste
 // in pagina (display none, nessun vuoto). Aggiornato da aggiornaLive ogni minuto:
 // appare al calcio d'inizio e sparisce da solo a partita finita.
+// v4.9 (correzione Matteo 15:16 CET): tap espande campo/formazioni/marcatori QUI in
+// Prima pagina, senza cambiare sezione; tap di nuovo chiude. Il re-render ogni minuto
+// conserva pannello aperto e posizione di scroll.
 function renderDirettaHome(elenco){
  const el=document.getElementById('diretta-home');if(!el)return;
  if(!elenco||!elenco.length){el.style.display='none';el.innerHTML='';return}
+ const scrollY=window.scrollY;
  el.style.display='block';
  el.innerHTML='<h3><span class="punto-live"></span>In diretta ora</h3>'
   +elenco.map(x=>{
     const k=chiavePartita(x.r);
     const gol=htmlMarcatoriRiga(marcatoriDaDettagli(x.ev));
-    return '<div class="gara" role="button" data-gara-key="'+esc(k)+'" onclick="vaiPartitaLive(this)"><div>'
+    const aperta=window.__formAperte&&window.__formAperte.has(k);
+    const cache=aperta&&window.__formCache?window.__formCache[k]:null;
+    return '<div class="gara" role="button" aria-expanded="'+(aperta?'true':'false')+'" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div>'
      +'<div class="comp" style="margin:0 0 2px">'+esc(x.r.tag||'Calcio')+'</div>'
      +'<div class="squadre">'+esc(x.r.titolo)+'</div>'
      +(gol?'<div class="marcatori-riga">'+gol+'</div>':'')
      +'<div class="hint-form">Formazioni e marcatori \u203a</div></div>'
-     +'<div class="risultato">'+htmlRisultato(x.ev)+'</div></div>';
+     +'<div class="risultato">'+htmlRisultato(x.ev)+'</div></div>'
+     +'<div class="formazioni" data-form-key="'+esc(k)+'" style="display:'+(aperta?'block':'none')+'">'+(aperta?(cache?cache.html:'<p class="form-nota">Cerco le formazioni…</p>'):'')+'</div>';
   }).join('');
-}
-function vaiPartitaLive(el){
- const k=el.getAttribute('data-gara-key');
- vai('sport');
- setTimeout(()=>{
-  let gara=null;document.querySelectorAll('#blocco-partite [data-gara-key]').forEach(g=>{if(g.getAttribute('data-gara-key')===k)gara=g});
-  if(!gara)return;
-  gara.scrollIntoView({behavior:'smooth',block:'start'});
-  if(!window.__formAperte.has(k))toggleFormazioni(gara);
- },60);
+ // Pannelli aperti: aggiorna i dati senza chiuderli (cache/fonte gestite da caricaFormazioni)
+ if(window.__formAperte)window.__formAperte.forEach(k=>{
+   el.querySelectorAll('[data-form-key]').forEach(panel=>{
+     if(panel.getAttribute('data-form-key')===k)caricaFormazioni(k,panel);
+   });
+ });
+ if(window.__formAperte&&window.__formAperte.size&&Math.abs(window.scrollY-scrollY)>2)window.scrollTo(0,scrollY);
 }
 
 // ===== Risultati live partite (fonte ESPN, gratuita, fetch diretto dall'app) =====
@@ -414,22 +418,26 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)aggi
 // giornali presentate come ufficiali. Allenatore mostrato solo se la fonte lo fornisce.
 window.__formAperte=window.__formAperte||new Set();
 window.__formCache=window.__formCache||{}; // chiave -> {html,quando,ufficiali}
-function pannelloFormazioni(k){let trovato=null;document.querySelectorAll('[data-form-key]').forEach(el=>{if(el.getAttribute('data-form-key')===k)trovato=el});return trovato}
+function pannelliFormazioni(k){const out=[];document.querySelectorAll('[data-form-key]').forEach(el=>{if(el.getAttribute('data-form-key')===k)out.push(el)});return out}
+function pannelloFormazioni(k){const p=pannelliFormazioni(k);return p.length?p[0]:null}
 function toggleFormazioni(el){
- const k=el.getAttribute('data-gara-key');const panel=pannelloFormazioni(k);if(!panel)return;
- if(window.__formAperte.has(k)){window.__formAperte.delete(k);panel.style.display='none';el.setAttribute('aria-expanded','false');return}
- window.__formAperte.add(k);el.setAttribute('aria-expanded','true');panel.style.display='block';
- caricaFormazioni(k,panel);
+ // Espande/chiude sul posto (Prima pagina resta Prima pagina, Sport resta Sport):
+ // nessuna navigazione. Home e Sport della stessa partita restano sincronizzati.
+ const k=el.getAttribute('data-gara-key');const panels=pannelliFormazioni(k);if(!panels.length)return;
+ const gare=[];document.querySelectorAll('[data-gara-key]').forEach(g=>{if(g.getAttribute('data-gara-key')===k)gare.push(g)});
+ if(window.__formAperte.has(k)){window.__formAperte.delete(k);panels.forEach(panel=>{panel.style.display='none'});gare.forEach(g=>g.setAttribute('aria-expanded','false'));return}
+ window.__formAperte.add(k);gare.forEach(g=>g.setAttribute('aria-expanded','true'));panels.forEach(panel=>{panel.style.display='block'});
+ caricaFormazioni(k,panels[0]);
 }
 function ripristinaFormazioniAperte(){
  // renderPartite gira ogni minuto: i pannelli aperti restano aperti, senza perdere lo scroll
  window.__formAperte.forEach(k=>{
-  const panel=pannelloFormazioni(k);if(!panel)return;
+  const panels=pannelliFormazioni(k);if(!panels.length)return;
   document.querySelectorAll('[data-gara-key]').forEach(el=>{if(el.getAttribute('data-gara-key')===k)el.setAttribute('aria-expanded','true')});
-  panel.style.display='block';
+  panels.forEach(panel=>{panel.style.display='block'});
   const cache=window.__formCache[k];
-  if(cache&&cache.ufficiali&&Date.now()-cache.quando<55000){panel.innerHTML=cache.html}
-  else caricaFormazioni(k,panel);
+  if(cache&&cache.ufficiali&&Date.now()-cache.quando<55000){panels.forEach(panel=>{panel.innerHTML=cache.html})}
+  else caricaFormazioni(k,panels[0]);
  });
 }
 async function cercaEventoESPN(r){
@@ -565,11 +573,11 @@ function htmlSquadraFormazione(t){
 }
 async function caricaFormazioni(k,panel){
  const cache=window.__formCache[k];
- if(cache&&cache.ufficiali&&Date.now()-cache.quando<55000){panel.innerHTML=cache.html;return}
- if(cache&&Date.now()-cache.quando<120000){panel.innerHTML=cache.html;return} // non martellare la fonte
+ if(cache&&cache.ufficiali&&Date.now()-cache.quando<55000){pannelliFormazioni(k).forEach(p2=>{p2.innerHTML=cache.html});return}
+ if(cache&&Date.now()-cache.quando<120000){pannelliFormazioni(k).forEach(p2=>{p2.innerHTML=cache.html});return} // non martellare la fonte
  const r=(window.__partiteOggi||[]).find(x=>chiavePartita(x)===k);
  if(!r){panel.innerHTML='<p class="form-nota">Formazioni non ancora disponibili.</p>';return}
- panel.innerHTML='<p class="form-nota">Cerco le formazioni…</p>';
+ if(!panel.innerHTML||panel.innerHTML.indexOf('form-nota')>=0)panel.innerHTML='<p class="form-nota">Cerco le formazioni…</p>';
  let html=null,ufficiali=false;
  try{
   const ev=await cercaEventoESPN(r);
@@ -602,7 +610,7 @@ async function caricaFormazioni(k,panel){
   html='<div class="form-titolo">Formazioni</div><p class="form-nota">Formazioni ufficiali non ancora disponibili: di solito escono circa un\'ora prima del calcio d\'inizio. Tocca di nuovo la partita più tardi per ricontrollare.</p><p class="form-fonte">Fonte: ESPN (stessa fonte dei risultati live)</p>';
  }
  window.__formCache[k]={html:html,quando:Date.now(),ufficiali:ufficiali};
- if(window.__formAperte.has(k)){const p2=pannelloFormazioni(k);if(p2){p2.style.display='block';p2.innerHTML=html}}
+ if(window.__formAperte.has(k)){pannelliFormazioni(k).forEach(p2=>{p2.style.display='block';p2.innerHTML=html})}
 }
 
 function renderDati(dati){

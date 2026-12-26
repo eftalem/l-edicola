@@ -164,7 +164,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.2</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.3</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -501,6 +501,8 @@ function toggleFormazioni(el){
 
 // v5.7 (Matteo 26/12/2026 16:05 CET): tap su mini campo, etichette modulo o lista
 // panchina chiude il pannello, come "Chiudi formazioni". Vale Prima pagina e Sport.
+// v6.3 (Matteo 26/12/2026 23:55 CET): anche tap su titolo/righe "Sostituzioni e
+// cartellini" chiude il dettaglio partita, con stessa guardia anti-scroll.
 // Guardia anti-scroll: se il dito si e' mosso (scroll) o e' una pressione lunga,
 // il click viene ignorato. Tastiera: Invio/Spazio su campo/panchina/riga partita.
 function chiudiFormazioniDaPannello(panel){
@@ -825,7 +827,7 @@ function eventiDaKeyEvents(d){
 }
 function htmlEventi(eventi){
  if(!eventi.length)return '';
- return '<div class="eventi"><div class="form-titolo">Sostituzioni e cartellini</div><ul>'
+ return '<div class="eventi chiudi-da-pannello" role="button" tabindex="0" aria-label="Chiudi formazioni" title="Tocca per chiudere le formazioni"><div class="form-titolo">Sostituzioni e cartellini</div><ul>'
   +eventi.map(e=>'<li><span class="min">'+esc(e.minuto)+'</span><span class="simbolo">'+e.simbolo+'</span><span class="testo-evento">'
    +esc(e.testo)+'</span>'+(e.abbr?'<span class="punto-squadra" style="background:'+esc(e.colore||'#888')+'"></span><span class="sq">'+esc(e.abbr)+'</span>':'')+'</li>').join('')
   +'</ul></div>';

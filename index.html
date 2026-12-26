@@ -71,18 +71,22 @@ article h3{font-size:20px;line-height:1.15}
 .partite h3{font-size:20px;margin:0}
 .partite .nota-orari{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .partite .comp{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:14px 0 4px}
-.partite .gara{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--soft);align-items:baseline}
+.partite .gara{display:grid;grid-template-columns:52px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--soft);align-items:baseline}
 .partite .gara:last-of-type{border-bottom:0}
 .partite .ora-gara{font-family:Arial,sans-serif;font-size:15px;font-weight:900;color:var(--red)}
 .partite .squadre{font-size:16.5px;font-weight:700;line-height:1.25}
 .partite .canale{font-family:Arial,sans-serif;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.partite .risultato{text-align:right;font-family:Arial,sans-serif;min-width:54px}
+.partite .punteggio{font-size:19px;font-weight:900;line-height:1.1}
+.partite .stato-gara{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.partite .stato-gara.live{color:var(--red)}
 .partite .fonte-partite{font-family:Arial,sans-serif;font-size:11px;color:var(--muted);margin-top:12px}
 @media (prefers-color-scheme:dark){.partite{background:#1c1c1c}}
 @keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
 </style></head>
 <body><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button><button id="refresh" onclick="aggiornaContenuti(this)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0">↻ Aggiorna</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 4.4</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 4.5</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">Caricamento notizie…</h2><p id="lead-text">Le notizie arrivano dal foglio della redazione.</p><div class="byline" id="lead-ora">Aggiornato ogni mattina alle 8:30</div><p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;font-weight:700;color:var(--red)">LEGGI TUTTO →</p></div>
@@ -210,13 +214,96 @@ function renderPartite(righe){
  partite.forEach(r=>{const c=decodifica(r.tag||'Calcio');if(!gruppi[c]){gruppi[c]=[];ordine.push(c)}gruppi[c].push(r)});
  const fonti=[];const visteFonti=new Set();
  partite.forEach(r=>{const k=decodifica(r.tag||'')+'|'+String(r.fonte||'');if(r.fonte&&!visteFonti.has(k)){visteFonti.add(k);fonti.push(r)}});
- el.innerHTML='<h3>Partite di oggi</h3><div class="nota-orari">Orari italiani</div>'
+ el.innerHTML= '<h3>Partite di oggi</h3><div class="nota-orari">Orari italiani · risultati live</div>'
   +ordine.map(c=>'<div class="comp">'+esc(c)+'</div>'+gruppi[c].map(r=>{
      const m=String(r.data||'').match(/(\d{2}:\d{2})/);
-     return '<div class="gara"><div class="ora-gara">'+esc(m?m[1]:'')+'</div><div><div class="squadre">'+esc(r.titolo)+'</div>'+(r.testo?'<div class="canale">'+esc(r.testo)+'</div>':'')+'</div></div>';
+     return '<div class="gara"><div class="ora-gara">'+esc(m?m[1]:'')+'</div><div><div class="squadre">'+esc(r.titolo)+'</div>'+(r.testo?'<div class="canale">'+esc(r.testo)+'</div>':'')+'</div><div class="risultato" data-live-key="'+esc(chiavePartita(r))+'"></div></div>';
    }).join('')).join('')
   +(fonti.length?'<p class="fonte-partite">Fonte: '+fonti.map(r=>'<a href="'+esc(r.fonte)+'" target="_blank" rel="noopener">'+esc(r.tag||'calendario')+'</a>').join(' · ')+'</p>':'');
+ window.__partiteOggi=partite; mostraRisultatiSalvati(); aggiornaLive();
 }
+
+// ===== Risultati live partite (fonte ESPN, gratuita, fetch diretto dall'app) =====
+const LEGHE_LIVE={
+ 'serie a':['ita.1'],'serie b':['ita.2'],'premier league':['eng.1'],
+ 'bundesliga':['ger.1'],'ligue 1':['fra.1'],'la liga':['esp.1'],'liga':['esp.1'],
+ 'champions league':['uefa.champions'],'europa league':['uefa.europa'],
+ 'conference league':['uefa.europa.conf'],
+ 'nazionali':['fifa.world','uefa.euro','fifa.worldq.uefa','fifa.worldq','uefa.euroq','uefa.nations','fifa.friendly'],
+ 'nazionale':['fifa.world','uefa.euro','fifa.worldq.uefa','fifa.worldq','uefa.euroq','uefa.nations','fifa.friendly']
+};
+function codiciLega(tag){const t=normSquadra(tag);for(const k in LEGHE_LIVE){if(t===k||t.indexOf(k)>=0)return LEGHE_LIVE[k]}return []}
+const ALIAS_SQUADRE={'bayern monaco':'bayern munchen','bayern':'bayern munchen','man city':'manchester city','man united':'manchester united','man utd':'manchester united','psg':'paris saint germain','paris sg':'paris saint germain','atletico madrid':'atletico madrid','athletic bilbao':'athletic club','inter':'internazionale','milan':'milan','roma':'roma','napoli':'napoli','juventus':'juventus','wolves':'wolverhampton wanderers','spurs':'tottenham hotspur','brighton':'brighton hove albion','leeds':'leeds united','newcastle':'newcastle united','west ham':'west ham united','borussia dortmund':'borussia dortmund','rb lipsia':'rb leipzig','lipsia':'rb leipzig','bayer leverkusen':'bayer leverkusen','stoccarda':'stuttgart','francoforte':'eintracht frankfurt','siviglia':'sevilla','valencia':'valencia','marsiglia':'marseille','lione':'lyon','italia':'italy','inghilterra':'england','spagna':'spain','germania':'germany','francia':'france','olanda':'netherlands','paesi bassi':'netherlands','portogallo':'portugal','belgio':'belgium','croazia':'croatia','svizzera':'switzerland','austria':'austria','danimarca':'denmark','svezia':'sweden','norvegia':'norway','polonia':'poland','turchia':'turkiye','grecia':'greece','ucraina':'ukraine','scozia':'scotland','galles':'wales','irlanda':'ireland'};
+const TOKEN_GENERICI=new Set(['fc','cf','afc','ac','as','us','ss','ssc','sc','cd','rc','rcd','sd','ud','ca','sv','tsv','vfb','vfl','fsv','club','calcio','de','la','el','the','and','e','hove','albion','wanderers','rovers','athletic','real','deportivo','olympique','stade','borussia']);
+function normSquadra(t){let x=decodifica(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();if(ALIAS_SQUADRE[x])x=ALIAS_SQUADRE[x];return x.replace(/\bmunchen\b/g,'munich').replace(/\bkoeln\b/g,'cologne').replace(/\bwien\b/g,'vienna')}
+function tokenSquadra(t){return normSquadra(t).split(' ').filter(w=>w&&!TOKEN_GENERICI.has(w)&&!/^\d+$/.test(w))}
+function punteggioSquadra(a,b){const A=tokenSquadra(a),B=tokenSquadra(b);if(!A.length||!B.length)return 0;const na=A.join(' '),nb=B.join(' ');if(na===nb)return 3;const setB=new Set(B),setA=new Set(A);const comuni=A.filter(w=>setB.has(w));if(comuni.length===Math.min(A.length,B.length))return 2.5;if(comuni.some(w=>w.length>=4))return 1.5;return 0}
+function chiavePartita(r){return normSquadra(r.tag)+'|'+normSquadra(r.titolo)+'|'+String(r.data||'').slice(0,16)}
+function salvaRisultato(k,v){try{const oggi=new Date();const dk='edicolaLive'+oggi.getFullYear()+'-'+(oggi.getMonth()+1)+'-'+oggi.getDate();const all=JSON.parse(localStorage.getItem(dk)||'{}');all[k]=v;localStorage.setItem(dk,JSON.stringify(all))}catch(e){}}
+function risultatiSalvati(){try{const oggi=new Date();const dk='edicolaLive'+oggi.getFullYear()+'-'+(oggi.getMonth()+1)+'-'+oggi.getDate();return JSON.parse(localStorage.getItem(dk)||'{}')}catch(e){return{}}}
+function mostraRisultatiSalvati(){const all=risultatiSalvati();document.querySelectorAll('[data-live-key]').forEach(el=>{const v=all[el.getAttribute('data-live-key')];if(v)el.innerHTML=v})}
+function htmlRisultato(ev){
+ const c=(ev.competitions||[])[0];if(!c)return null;
+ const casa=c.competitors.find(x=>x.homeAway==='home')||c.competitors[0];
+ const fuori=c.competitors.find(x=>x.homeAway==='away')||c.competitors[1];
+ const st=c.status||{};const tipo=(st.type||{});
+ if(tipo.state==='pre')return null;
+ const score=esc(casa.score!=null?casa.score:'0')+'-'+esc(fuori.score!=null?fuori.score:'0');
+ let stato='',live=false;
+ if(tipo.state==='post'){stato='Finita'}
+ else if(/HALF ?TIME/i.test(tipo.name||'')||/^(HT|halftime)$/i.test(tipo.detail||'')){stato='Intervallo';live=true}
+ else{live=true;const clk=String(st.displayClock||'').replace(/'/g,'');stato='Live'+(clk&&clk!=='0'?' · '+esc(clk)+"'":'')}
+ return '<div class="punteggio">'+score+'</div><div class="stato-gara'+(live?' live':'')+'">'+stato+'</div>';
+}
+let __liveUltimoFetch={};
+async function aggiornaLive(){
+ const partite=(window.__partiteOggi||[]).filter(r=>!/^nessuna partita/i.test(String(r.titolo||'')));
+ if(!partite.length||document.hidden)return;
+ const oggi=new Date();const ymd=oggi.getFullYear()+String(oggi.getMonth()+1).padStart(2,'0')+String(oggi.getDate()).padStart(2,'0');
+ const ieri=new Date(oggi.getTime()-86400000);const ymdIeri=ieri.getFullYear()+String(ieri.getMonth()+1).padStart(2,'0')+String(ieri.getDate()).padStart(2,'0');
+ const richieste=new Map();
+ partite.forEach(r=>{const ora=(String(r.data||'').match(/(\d{2}):/)||[])[1];codiciLega(r.tag).forEach(cod=>{richieste.set(cod+'|'+ymd,cod);if(ora&&+ora<7)richieste.set(cod+'|'+ymdIeri,cod)})});
+ const eventiPerCodice={};
+ await Promise.all([...richieste.keys()].map(async chiave=>{
+  const [cod,data]=chiave.split('|');
+  if(Date.now()-(__liveUltimoFetch[chiave]||0)<45000&&__liveEventiCache[chiave]){eventiPerCodice[chiave]=__liveEventiCache[chiave];return}
+  try{
+   const resp=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+cod+'/scoreboard?dates='+data);
+   if(!resp.ok)return;
+   const d=await resp.json();const ev=d.events||[];
+   __liveUltimoFetch[chiave]=Date.now();__liveEventiCache[chiave]=ev;eventiPerCodice[chiave]=ev;
+  }catch(e){/* fonte giu': restano orari/risultati salvati, nessun errore visibile */}
+ }));
+ partite.forEach(r=>{
+  const parti=decodifica(r.titolo).split(/\s+[-–—]\s+|\s+vs\.?\s+/i);
+  if(parti.length!==2)return;
+  const oraMatch=String(r.data||'').match(/(\d{2}:\d{2})/);
+  let migliore=null,migliorPunti=0;
+  codiciLega(r.tag).forEach(cod=>{
+   Object.keys(eventiPerCodice).filter(k=>k.indexOf(cod+'|')===0).forEach(k=>{
+    (eventiPerCodice[k]||[]).forEach(ev=>{
+     const c=(ev.competitions||[])[0];if(!c||!c.competitors||c.competitors.length<2)return;
+     const casa=c.competitors.find(x=>x.homeAway==='home')||c.competitors[0];
+     const fuori=c.competitors.find(x=>x.homeAway==='away')||c.competitors[1];
+     let punti=punteggioSquadra(parti[0],casa.team.displayName)+punteggioSquadra(parti[1],fuori.team.displayName);
+     const oraEv=new Date(ev.date).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',hour12:false});
+     if(oraMatch&&oraEv===oraMatch[1])punti+=0.5;
+     if(punti>migliorPunti){migliorPunti=punti;migliore=ev}
+    });
+   });
+  });
+  if(!migliore||migliorPunti<3)return; // match incerto: solo orario, mai punteggio altrui
+  const html=htmlRisultato(migliore);
+  if(!html)return;
+  const k=chiavePartita(r);
+  document.querySelectorAll('[data-live-key]').forEach(el=>{if(el.getAttribute('data-live-key')===k)el.innerHTML=html});
+  salvaRisultato(k,html); // il risultato finale resta visibile tutto il giorno, anche riaprendo l'app
+ });
+}
+let __liveEventiCache={};
+setInterval(function(){if(!document.hidden)aggiornaLive()},60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)aggiornaLive()});
+
 function renderDati(dati){
  if(dati&&dati.notizie&&dati.notizie.some(r=>r.sezione==='home'))datiFoglio=dati;
  if(!dati) dati={notizie:fallbackNotizie,classifica:null};

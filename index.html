@@ -74,6 +74,10 @@ article h3{font-size:20px;line-height:1.15}
 .partite .titolo-partite .conteggio{font-family:Arial,sans-serif;font-size:10.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);flex:none}
 .partite .titolo-partite .freccia{font-size:17px;font-weight:900;color:var(--red);flex:none;transition:transform .18s ease}
 .partite .titolo-partite[aria-expanded="true"] .freccia{transform:rotate(180deg)}
+.partite .sezione-giornata{margin-top:18px;border-top:1px solid var(--soft);padding-top:14px}
+.partite .gara-giornata{grid-template-columns:78px 1fr auto}
+.partite .data-gara{font-family:Arial,sans-serif;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.35}
+.partite .data-gara .ora{display:block;font-size:14px;font-weight:900;color:var(--red);letter-spacing:0}
 .partite .nota-orari{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .partite .comp{display:flex;align-items:center;gap:10px;font-family:Arial,sans-serif;font-size:14px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin:16px 0 6px;padding:7px 10px;background:#f4ead6;border-left:5px solid var(--red);border-radius:11px;line-height:1.15}
 .partite .comp .logo-comp{width:34px;height:34px;flex:none;object-fit:contain;background:#fff;border:1px solid var(--soft);border-radius:9px;padding:3px}
@@ -198,7 +202,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.9</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.0</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -367,12 +371,13 @@ function renderPartite(righe){
  const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');
  const partite=(righe||[]).filter(r=>r.sezione==='partite'&&String(r.data||'').slice(0,10)===oggiIso)
    .slice().sort((a,b)=>String(a.data).localeCompare(String(b.data)));
- if(!partite.length){el.style.display='none';el.innerHTML='';window.__partiteOggi=[];renderDirettaHome([]);return}
  el.style.display='block';
  const nessuna=partite.find(r=>/^nessuna partita/i.test(String(r.titolo||'')));
- if(nessuna&&partite.length===1){
-  el.innerHTML='<h3>Partite di oggi</h3><p style="margin:12px 0 0;font-size:15.5px;line-height:1.45">'+esc(nessuna.titolo)+(nessuna.testo?'<br><span style="color:var(--muted)">'+esc(nessuna.testo)+'</span>':'')+'</p>';
-  window.__partiteOggi=[];renderDirettaHome([]);return;
+ if(!partite.length||(nessuna&&partite.length===1)){
+  el.innerHTML='<h3>Partite di oggi</h3><p style="margin:12px 0 0;font-size:15.5px;line-height:1.45">'
+   +(nessuna?esc(nessuna.titolo)+(nessuna.testo?'<br><span style="color:var(--muted)">'+esc(nessuna.testo)+'</span>':''):'Nessuna partita dei principali campionati oggi.')
+   +'</p>'+htmlSezioneGiornata();
+  window.__partiteOggi=[];renderDirettaHome([]);if(giornataAperta())caricaGiornata(false);return;
  }
  const ordine=[];const gruppi={};
  partite.forEach(r=>{const c=decodifica(r.tag||'Calcio');if(!gruppi[c]){gruppi[c]=[];ordine.push(c)}gruppi[c].push(r)});
@@ -383,8 +388,8 @@ function renderPartite(righe){
      const m=String(r.data||'').match(/(\d{2}:\d{2})/);
      const k=chiavePartita(r);
      return '<div class="gara" role="button" tabindex="0" aria-expanded="false" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div class="ora-gara">'+esc(m?m[1]:'')+'</div><div><div class="squadre">'+esc(r.titolo)+'</div>'+(r.testo?'<div class="canale">'+esc(r.testo)+'</div>':'')+'<div class="marcatori-riga" data-gol-key="'+esc(k)+'"></div></div><div class="risultato" data-live-key="'+esc(k)+'"></div></div><div class="formazioni" data-form-key="'+esc(k)+'" style="display:none"></div>';
-   }).join('')).join('')+'</div>';
- window.__partiteOggi=partite; mostraRisultatiSalvati(); ripristinaFormazioniAperte(); aggiornaLive(); aggiornaClassificheAperte();
+   }).join('')).join('')+'</div>'+htmlSezioneGiornata();
+ window.__partiteOggi=partite; mostraRisultatiSalvati(); ripristinaFormazioniAperte(); aggiornaLive(); aggiornaClassificheAperte();if(giornataAperta())caricaGiornata(false);
 }
 
 // ===== In diretta ora in Prima pagina SOPRA la notizia principale (v4.8; sopra lead v5.0, richiesta Matteo 26/12/2026 15:19 CET) =====
@@ -558,12 +563,153 @@ async function aggiornaLive(forza){
  // altrimenti mostra solo le partite in corso adesso, o nascondi tutto se non ce ne sono.
  if(risposteOk>0)renderDirettaHome(inDiretta);
  aggiornaClassificheAperte();
+ if(giornataAperta())caricaGiornata(false);
 }
 let __liveEventiCache={};
 setInterval(function(){if(!document.hidden)aggiornaLive()},60000);
 document.addEventListener('visibilitychange',function(){if(document.hidden)return;aggiornaLive();aggiornaData();const art=document.getElementById('screen-articolo');if((!art||!art.classList.contains('active'))&&typeof caricaDati==='function')caricaDati()});
 
 
+
+
+// ===== Giornata completa a tendina (scelta Matteo 27/12/2026) =====
+// Sotto Partite di oggi: tutto il turno in corso di ogni campionato principale,
+// partite gia' giocate con risultato e quelle da giocare con data e ora italiana.
+// ESPN non etichetta il numero di giornata: il turno si ricostruisce dai giorni
+// intorno a oggi tenendo le partite in cui ogni squadra compare una sola volta,
+// partendo da oggi e allargando ai giorni vicini finche' il turno e' completo.
+// Chiusa di default, scelta memorizzata; tap su una partita apre le formazioni.
+const CAMPIONATI_GIORNATA=[
+ {nome:'Serie A',cod:'ita.1',partite:10},{nome:'Serie B',cod:'ita.2',partite:10},
+ {nome:'Premier League',cod:'eng.1',partite:10},{nome:'Bundesliga',cod:'ger.1',partite:9},
+ {nome:'Ligue 1',cod:'fra.1',partite:9},{nome:'La Liga',cod:'esp.1',partite:10},
+ {nome:'Champions League',cod:'uefa.champions',partite:18},
+ {nome:'Europa League',cod:'uefa.europa',partite:18},
+ {nome:'Conference League',cod:'uefa.europa.conf',partite:18}
+];
+function giornataAperta(){
+ if(window.__giornataAperta!=null)return window.__giornataAperta;
+ try{window.__giornataAperta=localStorage.getItem('edicolaGiornataAperta')==='1'}catch(e){window.__giornataAperta=false}
+ return window.__giornataAperta;
+}
+function htmlSezioneGiornata(){
+ const aperta=giornataAperta();
+ return '<div class="sezione-giornata"><button type="button" class="titolo-partite" aria-expanded="'+(aperta?'true':'false')+'" onclick="toggleGiornata(this)"><h3>Giornata completa</h3><span class="freccia" aria-hidden="true">\u25be</span></button>'
+  +'<div id="elenco-giornata" style="display:'+(aperta?'block':'none')+'">'
+  +(window.__giornataCache?window.__giornataCache.html:'<p class="classifica-nota">Carico la giornata\u2026</p>')+'</div></div>';
+}
+function toggleGiornata(el){
+ const aperta=!giornataAperta();window.__giornataAperta=aperta;
+ try{localStorage.setItem('edicolaGiornataAperta',aperta?'1':'0')}catch(e){}
+ el.setAttribute('aria-expanded',aperta?'true':'false');
+ const elenco=document.getElementById('elenco-giornata');
+ if(elenco)elenco.style.display=aperta?'block':'none';
+ if(aperta)caricaGiornata(false);
+}
+function ymdData(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+async function eventiLegaData(cod,ymd){
+ const chiave=cod+'|'+ymd;
+ const oggiYmd=ymdData(new Date());
+ const ttl=ymd===oggiYmd?45000:600000;
+ if(__liveEventiCache[chiave]&&Date.now()-(__liveUltimoFetch[chiave]||0)<ttl)return __liveEventiCache[chiave];
+ try{
+  const resp=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+cod+'/scoreboard?dates='+ymd);
+  if(!resp.ok)return __liveEventiCache[chiave]||[];
+  const d=await resp.json();const ev=d.events||[];
+  __liveUltimoFetch[chiave]=Date.now();__liveEventiCache[chiave]=ev;return ev;
+ }catch(e){return __liveEventiCache[chiave]||[]}
+}
+async function turnoCampionato(camp,ancoraOffset){
+ const oggi=new Date();oggi.setHours(12,0,0,0);
+ const squadre=new Set();const scelte=[];const ids=new Set();
+ const aggiungi=eventi=>{
+  (eventi||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(ev=>{
+   if(scelte.length>=camp.partite||ids.has(String(ev.id)))return;
+   const c=(ev.competitions||[])[0];if(!c||!c.competitors||c.competitors.length<2)return;
+   const idCasa=String((c.competitors[0].team||{}).id||''),idFuori=String((c.competitors[1].team||{}).id||'');
+   if(!idCasa||!idFuori||squadre.has(idCasa)||squadre.has(idFuori))return;
+   squadre.add(idCasa);squadre.add(idFuori);ids.add(String(ev.id));scelte.push(ev);
+  });
+ };
+ const dataOffset=o=>{const d=new Date(oggi.getTime()+o*86400000);return ymdData(d)};
+ aggiungi(await eventiLegaData(camp.cod,dataOffset(ancoraOffset)));
+ for(const dist of [1,2,3,4]){
+  if(scelte.length>=camp.partite)break;
+  for(const o of [ancoraOffset-dist,ancoraOffset+dist]){
+   if(scelte.length>=camp.partite)break;
+   aggiungi(await eventiLegaData(camp.cod,dataOffset(o)));
+  }
+ }
+ scelte.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ return scelte;
+}
+async function caricaGiornata(forza){
+ if(window.__giornataInCorso)return;
+ if(!forza&&window.__giornataCache&&Date.now()-window.__giornataCache.quando<45000){
+  const el0=document.getElementById('elenco-giornata');if(el0&&giornataAperta())el0.innerHTML=window.__giornataCache.html;return;
+ }
+ window.__giornataInCorso=true;
+ try{
+  const oggi=new Date();oggi.setHours(12,0,0,0);
+  const dataOffset=o=>ymdData(new Date(oggi.getTime()+o*86400000));
+  // Campionati con partite oggi, ieri o domani: il loro turno e' in corso.
+  const ancore={};
+  await Promise.all(CAMPIONATI_GIORNATA.map(async camp=>{
+   for(const o of [0,-1,1]){
+    const ev=await eventiLegaData(camp.cod,dataOffset(o));
+    if(ev.length){ancore[camp.cod]=o;break}
+   }
+  }));
+  let campionati=CAMPIONATI_GIORNATA.filter(c=>ancore[c.cod]!=null);
+  if(!campionati.length){
+   // Nessun turno in corso: mostra il prossimo turno che inizia entro una settimana.
+   for(let o=2;o<=7&&!campionati.length;o++){
+    const trovati=[];
+    await Promise.all(CAMPIONATI_GIORNATA.map(async camp=>{
+     const ev=await eventiLegaData(camp.cod,dataOffset(o));
+     if(ev.length){ancore[camp.cod]=o;trovati.push(camp)}
+    }));
+    campionati=trovati;
+   }
+  }
+  const turni=await Promise.all(campionati.map(async camp=>({camp:camp,eventi:await turnoCampionato(camp,ancore[camp.cod])})));
+  window.__giornataPartite=window.__giornataPartite||{};
+  window.__eventiPartite=window.__eventiPartite||{};
+  const giorni=['dom','lun','mar','mer','gio','ven','sab'];
+  const html=turni.filter(t=>t.eventi.length).map(t=>
+   htmlCompetizione(t.camp.nome)
+   +t.eventi.map(ev=>{
+     const c=(ev.competitions||[])[0];
+     const casa=c.competitors.find(x=>x.homeAway==='home')||c.competitors[0];
+     const fuori=c.competitors.find(x=>x.homeAway==='away')||c.competitors[1];
+     const quando=new Date(ev.date);
+     const dataIt=quando.getFullYear()+'-'+String(quando.getMonth()+1).padStart(2,'0')+'-'+String(quando.getDate()).padStart(2,'0')
+      +' '+String(quando.getHours()).padStart(2,'0')+':'+String(quando.getMinutes()).padStart(2,'0');
+     const titolo=(casa.team.displayName||'')+' - '+(fuori.team.displayName||'');
+     const k='giornata|'+t.camp.cod+'|'+ev.id;
+     const riga={sezione:'partite',tag:t.camp.nome,titolo:titolo,testo:'',data:dataIt};
+     window.__giornataPartite[k]=riga;
+     window.__eventiPartite[chiavePartita(riga)]={id:ev.id,codici:[t.camp.cod]};
+     const gol=htmlMarcatoriRiga(marcatoriDaDettagli(ev));
+     const risultato=htmlRisultato(ev);
+     const aperta=window.__formAperte&&window.__formAperte.has(k);
+     const cache=aperta&&window.__formCache?window.__formCache[k]:null;
+     return '<div class="gara gara-giornata" role="button" tabindex="0" aria-expanded="'+(aperta?'true':'false')+'" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)">'
+      +'<div class="data-gara">'+giorni[quando.getDay()]+' '+quando.getDate()+'/'+(quando.getMonth()+1)
+      +'<span class="ora">'+String(quando.getHours()).padStart(2,'0')+':'+String(quando.getMinutes()).padStart(2,'0')+'</span></div>'
+      +'<div><div class="squadre">'+esc(titolo)+'</div>'+(gol?'<div class="marcatori-riga">'+gol+'</div>':'')+'</div>'
+      +'<div class="risultato">'+(risultato||'')+'</div></div>'
+      +'<div class="formazioni" data-form-key="'+esc(k)+'" style="display:'+(aperta?'block':'none')+'">'+(aperta?(cache?cache.html:'<p class="form-nota">\u2026</p>'):'')+'</div>';
+    }).join('')
+  ).join('')||'<p class="classifica-nota">Nessuna giornata in corso nei campionati principali.</p>';
+  window.__giornataCache={html:html,quando:Date.now()};
+  const el=document.getElementById('elenco-giornata');
+  if(el&&giornataAperta()){el.innerHTML=html;ripristinaFormazioniAperte()}
+ }catch(e){
+  const el=document.getElementById('elenco-giornata');
+  if(el&&giornataAperta()&&!window.__giornataCache)el.innerHTML='<p class="classifica-nota">Giornata non disponibile al momento.</p>';
+ }finally{window.__giornataInCorso=false}
+}
 
 // ===== Classifica a tendina sulla riga del campionato (richiesta Matteo 27/12/2026) =====
 // Fonte ESPN, stessa dei risultati live: classifica ufficiale aggiornata ai risultati
@@ -1068,7 +1214,7 @@ async function caricaFormazioni(k,panel){
  const cache=window.__formCache[k];
  if(cache&&cache.ufficiali&&Date.now()-cache.quando<45000){pannelliFormazioni(k).forEach(p2=>{p2.innerHTML=cache.html});return}
  if(cache&&!cache.ufficiali&&Date.now()-cache.quando<120000){pannelliFormazioni(k).forEach(p2=>{p2.innerHTML=cache.html});return} // non martellare la fonte
- const r=(window.__partiteOggi||[]).find(x=>chiavePartita(x)===k);
+ const r=(window.__partiteOggi||[]).find(x=>chiavePartita(x)===k)||(window.__giornataPartite||{})[k];
  if(!r){panel.innerHTML='<p class="form-nota">Formazioni non disponibili.</p>';return}
  const intestazioneCompetizione=htmlCompetizione(r.tag||'Calcio','comp-dettaglio');
  if(!panel.innerHTML||panel.innerHTML.indexOf('form-nota')>=0)panel.innerHTML='<p class="form-nota">…</p>';

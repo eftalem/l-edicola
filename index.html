@@ -169,13 +169,31 @@ article h3{font-size:20px;line-height:1.15}
 .diretta-home .punto-live{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;animation:pulsaLive 1.6s ease-in-out infinite}
 @keyframes pulsaLive{0%,100%{opacity:1}50%{opacity:.35}}
 .diretta-home .gara{grid-template-columns:1fr auto;padding:8px 0}
+.partite button.comp{width:100%;border:0;border-left:5px solid var(--red);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:Arial,sans-serif}
+.partite .comp .nome-comp{flex:1}
+.partite .comp .classifica-label{font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--red);flex:none}
+.partite .comp .freccia{font-size:15px;font-weight:900;color:var(--red);flex:none;transition:transform .18s ease}
+.partite button.comp[aria-expanded="true"] .freccia{transform:rotate(180deg)}
+.partite .classifica-live{margin:4px 0 10px;border:1px solid var(--soft);border-radius:12px;overflow:hidden}
+.partite .classifica-live .girone{font-family:Arial,sans-serif;font-size:10.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:9px 10px 3px}
+.partite .classifica-live table{width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:12.5px}
+.partite .classifica-live th{font-size:9.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:right;padding:7px 5px 5px;border-bottom:1px solid var(--soft)}
+.partite .classifica-live th:nth-child(2){text-align:left}
+.partite .classifica-live td{padding:5.5px 5px;border-bottom:1px solid var(--soft);text-align:right;white-space:nowrap}
+.partite .classifica-live tr:last-child td{border-bottom:0}
+.partite .classifica-live td.pos{font-weight:900;color:var(--muted);width:24px;padding-left:9px}
+.partite .classifica-live td.sq{text-align:left;font-weight:700;white-space:normal;min-width:0}
+.partite .classifica-live td.pt{font-weight:900;font-size:13.5px;padding-right:9px}
+.partite .classifica-live .logo-sq{width:19px;height:19px;object-fit:contain;vertical-align:-5px;margin-right:6px}
+.partite .classifica-live .punto-live-sq{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:1px}
+.partite .classifica-nota{font-size:13.5px;color:var(--muted);font-style:italic;padding:10px;margin:0}
 @media (prefers-color-scheme:dark){.partite{background:#1c1c1c}.partite .comp{background:#2b2b2b;color:#fff}.partite .comp .logo-comp{background:#fff;border-color:#444}}
 
 @keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.7</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.8</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -310,12 +328,18 @@ function logoCompetizione(tag){
  const trovato=LOGHI_COMPETIZIONI.find(x=>x[0].test(t));
  return trovato?'https://a.espncdn.com/i/leaguelogos/soccer/500/'+trovato[1]+'.png':'';
 }
-function htmlCompetizione(tag,classeExtra){
+function htmlCompetizione(tag,classeExtra,conClassifica){
  const nome=decodifica(tag||'Calcio');
  const logo=logoCompetizione(nome);
- return '<div class="comp'+(classeExtra?' '+classeExtra:'')+'">'
-  +(logo?'<img class="logo-comp" src="'+esc(logo)+'" alt="Logo '+esc(nome)+'" loading="lazy" decoding="async" onerror="this.remove()">':'')
-  +'<span class="nome-comp">'+esc(nome)+'</span></div>';
+ const interno=(logo?'<img class="logo-comp" src="'+esc(logo)+'" alt="Logo '+esc(nome)+'" loading="lazy" decoding="async" onerror="this.remove()">':'')
+  +'<span class="nome-comp">'+esc(nome)+'</span>';
+ if(!conClassifica||!codiceClassifica(nome))return '<div class="comp'+(classeExtra?' '+classeExtra:'')+'">'+interno+'</div>';
+ const k=normSquadra(nome);
+ const aperta=window.__classAperte&&window.__classAperte.has(k);
+ return '<button type="button" class="comp'+(classeExtra?' '+classeExtra:'')+'" aria-expanded="'+(aperta?'true':'false')+'" data-comp-key="'+esc(k)+'" data-comp-tag="'+esc(nome)+'" onclick="toggleClassifica(this)">'
+  +interno+'<span class="classifica-label">Classifica</span><span class="freccia" aria-hidden="true">\u25be</span></button>'
+  +'<div class="classifica-live" data-class-key="'+esc(k)+'" style="display:'+(aperta?'block':'none')+'">'
+  +(aperta&&window.__classCache&&window.__classCache[k]?window.__classCache[k].html:'<p class="classifica-nota">Carico la classifica\u2026</p>')+'</div>';
 }
 function renderPartite(righe){
  const el=document.getElementById('blocco-partite');if(!el)return;
@@ -332,13 +356,13 @@ function renderPartite(righe){
  const ordine=[];const gruppi={};
  partite.forEach(r=>{const c=decodifica(r.tag||'Calcio');if(!gruppi[c]){gruppi[c]=[];ordine.push(c)}gruppi[c].push(r)});
  el.innerHTML= '<h3>Partite di oggi</h3>'
-  +ordine.map(c=>htmlCompetizione(c)+gruppi[c].map(r=>{
+  +ordine.map(c=>htmlCompetizione(c,'',true)+gruppi[c].map(r=>{
      const m=String(r.data||'').match(/(\d{2}:\d{2})/);
      const k=chiavePartita(r);
      return '<div class="gara" role="button" tabindex="0" aria-expanded="false" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div class="ora-gara">'+esc(m?m[1]:'')+'</div><div><div class="squadre">'+esc(r.titolo)+'</div>'+(r.testo?'<div class="canale">'+esc(r.testo)+'</div>':'')+'<div class="marcatori-riga" data-gol-key="'+esc(k)+'"></div></div><div class="risultato" data-live-key="'+esc(k)+'"></div></div><div class="formazioni" data-form-key="'+esc(k)+'" style="display:none"></div>';
    }).join('')).join('')
   
- window.__partiteOggi=partite; mostraRisultatiSalvati(); ripristinaFormazioniAperte(); aggiornaLive();
+ window.__partiteOggi=partite; mostraRisultatiSalvati(); ripristinaFormazioniAperte(); aggiornaLive(); aggiornaClassificheAperte();
 }
 
 // ===== In diretta ora in Prima pagina SOPRA la notizia principale (v4.8; sopra lead v5.0, richiesta Matteo 26/12/2026 15:19 CET) =====
@@ -511,11 +535,135 @@ async function aggiornaLive(forza){
  // Se la fonte non ha risposto affatto, lascia il blocco com'era (niente sparizioni a vuoto);
  // altrimenti mostra solo le partite in corso adesso, o nascondi tutto se non ce ne sono.
  if(risposteOk>0)renderDirettaHome(inDiretta);
+ aggiornaClassificheAperte();
 }
 let __liveEventiCache={};
 setInterval(function(){if(!document.hidden)aggiornaLive()},60000);
 document.addEventListener('visibilitychange',function(){if(document.hidden)return;aggiornaLive();aggiornaData();const art=document.getElementById('screen-articolo');if((!art||!art.classList.contains('active'))&&typeof caricaDati==='function')caricaDati()});
 
+
+
+// ===== Classifica a tendina sulla riga del campionato (richiesta Matteo 27/12/2026) =====
+// Fonte ESPN, stessa dei risultati live: classifica ufficiale aggiornata ai risultati
+// finiti; le partite in corso vengono applicate in provvisorio (punti, gol, differenza
+// reti) solo se ESPN non le ha gia' conteggiate: il controllo confronta le partite
+// giocate in classifica con le partite finite nel calendario della squadra, cosi'
+// nessun risultato viene contato due volte. Aggiornamento con i live, ogni minuto.
+window.__classAperte=window.__classAperte||new Set();
+window.__classCache=window.__classCache||{};
+let __classUltimoFetch={};
+function codiceClassifica(tag){
+ const t=normSquadra(tag||'');
+ if(/amichevol|friendly/.test(t))return '';
+ if(/nations league/.test(t))return 'uefa.nations';
+ if(/qualificazioni.*mondial|mondial.*qualificazioni|world cup qualifying/.test(t))return 'fifa.worldq.uefa';
+ if(/qualificazioni.*(europe|euro)|euro.*qualificazioni|european championship qualifying/.test(t))return 'uefa.euroq';
+ if(/campionato europeo|europei|uefa euro|european championship/.test(t))return 'uefa.euro';
+ if(/mondiali|world cup|coppa del mondo/.test(t))return 'fifa.world';
+ const codici=codiciLega(tag);
+ return codici.length===1?codici[0]:'';
+}
+function toggleClassifica(el){
+ const k=el.getAttribute('data-comp-key');const tag=el.getAttribute('data-comp-tag');
+ let panel=null;document.querySelectorAll('[data-class-key]').forEach(x=>{if(x.getAttribute('data-class-key')===k)panel=x});
+ if(!panel)return;
+ if(window.__classAperte.has(k)){window.__classAperte.delete(k);panel.style.display='none';el.setAttribute('aria-expanded','false');return}
+ window.__classAperte.add(k);panel.style.display='block';el.setAttribute('aria-expanded','true');
+ caricaClassifica(k,tag,panel,false);
+}
+function aggiornaClassificheAperte(){
+ if(!window.__classAperte||!window.__classAperte.size)return;
+ document.querySelectorAll('[data-comp-key]').forEach(el=>{
+  const k=el.getAttribute('data-comp-key');
+  if(!window.__classAperte.has(k))return;
+  let panel=null;document.querySelectorAll('[data-class-key]').forEach(x=>{if(x.getAttribute('data-class-key')===k)panel=x});
+  if(panel)caricaClassifica(k,el.getAttribute('data-comp-tag'),panel,false);
+ });
+}
+function statClassifica(entry,nome){
+ const st=(entry.stats||[]).find(x=>x.name===nome);
+ return st&&st.value!=null?Number(st.value):0;
+}
+async function partiteFiniteSquadra(cod,teamId,eventoLiveId){
+ // Quante partite di campionato la squadra ha gia' finito (esclusa quella in corso):
+ // serve a capire se la classifica ESPN conta gia' il provvisorio live o no.
+ const chiave=cod+'|'+teamId;
+ if(Date.now()-(__classUltimoFetch['sched|'+chiave]||0)<45000&&window.__schedCache&&window.__schedCache[chiave]!=null)return window.__schedCache[chiave];
+ const resp=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+cod+'/teams/'+encodeURIComponent(teamId)+'/schedule');
+ if(!resp.ok)throw new Error('schedule');
+ const d=await resp.json();
+ const finite=(d.events||[]).filter(ev=>String(ev.id)!==String(eventoLiveId)&&ev.competitions&&ev.competitions[0]&&ev.competitions[0].status&&ev.competitions[0].status.type&&ev.competitions[0].status.type.state==='post').length;
+ window.__schedCache=window.__schedCache||{};window.__schedCache[chiave]=finite;__classUltimoFetch['sched|'+chiave]=Date.now();
+ return finite;
+}
+async function caricaClassifica(k,tag,panel,forza){
+ const cod=codiceClassifica(tag);if(!cod)return;
+ if(!forza&&window.__classCache[k]&&Date.now()-window.__classCache[k].quando<45000){panel.innerHTML=window.__classCache[k].html;return}
+ if(window.__classInCorso&&window.__classInCorso[k])return;
+ window.__classInCorso=window.__classInCorso||{};window.__classInCorso[k]=true;
+ try{
+  const oggi=new Date();
+  const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const date=[ymd(oggi)];if(oggi.getHours()<7)date.push(ymd(new Date(oggi.getTime()-86400000)));
+  const [respClass,...respLive]=await Promise.all([
+   fetch('https://site.api.espn.com/apis/v2/sports/soccer/'+cod+'/standings'),
+   ...date.map(d=>fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+cod+'/scoreboard?dates='+d).catch(()=>null))
+  ]);
+  if(!respClass.ok)throw new Error('standings');
+  const dati=await respClass.json();
+  const eventiLive=[];
+  for(const r of respLive){if(r&&r.ok){const d=await r.json();(d.events||[]).forEach(ev=>{const c=(ev.competitions||[])[0];if(c&&c.status&&c.status.type&&c.status.type.state==='in')eventiLive.push(ev)})}}
+  const gruppi=(dati.children||[]).map(ch=>({
+   nome:String(ch.name||'').replace(/^\d{4}(-\d{4})?\s+/,'').replace(/^Group\s+/i,'Girone '),
+   righe:((ch.standings||{}).entries||[]).map(e=>({
+    id:String((e.team||{}).id||''),nome:(e.team||{}).displayName||'',logo:(((e.team||{}).logos||[])[0]||{}).href||'',
+    g:statClassifica(e,'gamesPlayed'),v:statClassifica(e,'wins'),n:statClassifica(e,'ties'),p:statClassifica(e,'losses'),
+    gf:statClassifica(e,'pointsFor'),ga:statClassifica(e,'pointsAgainst'),dr:statClassifica(e,'pointDifferential'),
+    pt:statClassifica(e,'points'),rank:statClassifica(e,'rank')||999,live:false
+   }))
+  })).filter(gr=>gr.righe.length);
+  if(!gruppi.length)throw new Error('vuota');
+  const perId={};gruppi.forEach(gr=>gr.righe.forEach(r=>{if(r.id)perId[r.id]=r}));
+  // Provvisorio live: applicato solo se la classifica non lo conta gia'.
+  for(const ev of eventiLive){
+   const c=(ev.competitions||[])[0];const comp=c.competitors||[];
+   if(comp.length<2)continue;
+   const casa=comp.find(x=>x.homeAway==='home')||comp[0];
+   const fuori=comp.find(x=>x.homeAway==='away')||comp[1];
+   const golCasa=Number(casa.score||0),golFuori=Number(fuori.score||0);
+   for(const [lato,golFatti,golSubiti] of [[casa,golCasa,golFuori],[fuori,golFuori,golCasa]]){
+    const riga=perId[String((lato.team||{}).id||'')];if(!riga)continue;
+    riga.live=true;
+    let giaContata=false;
+    try{giaContata=riga.g>await partiteFiniteSquadra(cod,riga.id,ev.id)}catch(e){giaContata=true}
+    if(giaContata)continue;
+    riga.g+=1;riga.gf+=golFatti;riga.ga+=golSubiti;riga.dr=riga.gf-riga.ga;
+    if(golFatti>golSubiti){riga.v+=1;riga.pt+=3}else if(golFatti===golSubiti){riga.n+=1;riga.pt+=1}else{riga.p+=1}
+   }
+  }
+  gruppi.forEach(gr=>gr.righe.sort((a,b)=>b.pt-a.pt||b.dr-a.dr||b.gf-a.gf||a.rank-b.rank||a.nome.localeCompare(b.nome)));
+  // Competizioni a gironi: mostra solo i gironi delle squadre che giocano oggi.
+  let daMostrare=gruppi;
+  if(gruppi.length>1){
+   const squadreOggi=(window.__partiteOggi||[]).filter(r=>normSquadra(r.tag)===k)
+    .flatMap(r=>decodifica(r.titolo).split(/\s+[-–—]\s+|\s+vs\.?\s+/i));
+   const filtrati=gruppi.filter(gr=>gr.righe.some(r=>squadreOggi.some(sq=>punteggioSquadra(sq,r.nome)>=1.5)));
+   if(filtrati.length)daMostrare=filtrati;
+  }
+  const html=daMostrare.map(gr=>
+   (daMostrare.length>1||/^girone/i.test(gr.nome)?'<div class="girone">'+esc(gr.nome)+'</div>':'')
+   +'<table><thead><tr><th>#</th><th>Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>DR</th><th>Pt</th></tr></thead><tbody>'
+   +gr.righe.map((r,i)=>'<tr><td class="pos">'+(i+1)+'</td><td class="sq">'
+     +(r.logo?'<img class="logo-sq" src="'+esc(r.logo)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'')
+     +esc(r.nome)+(r.live?'<span class="punto-live-sq" aria-label="In campo ora"></span>':'')
+     +'</td><td>'+r.g+'</td><td>'+r.v+'</td><td>'+r.n+'</td><td>'+r.p+'</td><td>'+(r.dr>0?'+':'')+r.dr+'</td><td class="pt">'+r.pt+'</td></tr>').join('')
+   +'</tbody></table>').join('');
+  window.__classCache[k]={html:html,quando:Date.now()};
+  if(window.__classAperte.has(k))panel.innerHTML=html;
+ }catch(e){
+  if(window.__classAperte.has(k)&&!window.__classCache[k])panel.innerHTML='<p class="classifica-nota">Classifica non disponibile al momento.</p>';
+ }finally{window.__classInCorso[k]=false}
+}
 
 // ===== Formazioni ufficiali al tap sulla partita (fonte ESPN, stessa dei risultati live) =====
 // ESPN pubblica i roster ufficiali circa un'ora prima del calcio d'inizio (verificato 26/12/2026

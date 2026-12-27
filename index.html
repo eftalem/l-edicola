@@ -202,7 +202,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.0</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.1</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -1263,10 +1263,10 @@ async function caricaFormazioni(k,panel){
 // giorno, finche' l'edizione di oggi non e' pronta, si continua a mostrare
 // l'edizione precedente presente nei dati (giorno piu' recente prima di oggi),
 // con la micro-etichetta "Edizione di ieri · aggiornamento in corso".
-// SOGLIA di switch a oggi (partite escluse dal conteggio): home di oggi +
-// almeno 6 altre notizie di oggi (distinte) + almeno 1 notizia in ciascuna
-// sezione Cronaca/Sport/Roma; oppure almeno 12 notizie di oggi distinte con
-// la stessa copertura sezioni (una home mancante non blocca lo switch).
+// SOGLIA di switch a oggi (Matteo 28/12/2026: poche recenti battono ieri
+// piena ma vecchia): home di oggi + almeno 3 altre notizie di oggi
+// distinte, oppure almeno 5 notizie di oggi distinte. Nessuna copertura
+// sezioni richiesta: una sezione puo' partire vuota e riempirsi dopo.
 // Cosi' Prima pagina/In breve/sezioni non restano mai vuote allo switch.
 // Se non esiste un'edizione precedente, si mostra oggi comunque, anche con
 // una sola notizia: mai vuota se esiste almeno 1 notizia di oggi.
@@ -1309,11 +1309,12 @@ function scegliEdizione(righe,adesso){
  const giornoPrima=giorniPrima.length?giorniPrima[giorniPrima.length-1]:null;
  const precedenti=giornoPrima?valide.filter(r=>giornoRigaEdizione(r)===giornoPrima):[];
  const altreOggi=diOggi.filter(r=>r.sezione!=='home');
- const sezioniOggi=new Set(altreOggi.map(r=>r.sezione));
- const copertura=['news','sport','roma'].every(sec=>sezioniOggi.has(sec));
- const prontaOggi=copertura&&(
-  (diOggi.some(r=>r.sezione==='home')&&new Set(altreOggi.map(chiaveNotizia)).size>=6)
-  ||new Set(diOggi.map(chiaveNotizia)).size>=12);
+ // Matteo 28/12/2026 00:57: 10 notizie se ci sono, se ce ne sono di meno
+ // mostrare quelle poche recenti invece dell'edizione di ieri piena ma
+ // vecchia. Switch appena oggi ha home + 3 altre notizie distinte (anche
+ // se una sezione, es. Roma di notte, e' ancora vuota: si riempie dopo).
+ const prontaOggi=(diOggi.some(r=>r.sezione==='home')&&new Set(altreOggi.map(chiaveNotizia)).size>=3)
+  ||new Set(diOggi.map(chiaveNotizia)).size>=5;
  if(prontaOggi)return{giorno:oggi,righe:diOggi,transizione:false,prontaOggi:true,oggi:oggi};
  if(precedenti.length)return{giorno:giornoPrima,righe:precedenti,transizione:true,prontaOggi:false,oggi:oggi};
  if(diOggi.length)return{giorno:oggi,righe:diOggi,transizione:false,prontaOggi:false,oggi:oggi};

@@ -69,6 +69,11 @@ article h3{font-size:20px;line-height:1.15}
 @media (prefers-color-scheme:dark){:root{--paper:#121212;--ink:#f2efe9;--muted:#a49c8f;--soft:#2c2c2c;--red:#ff4d5e}body{background:#000}.phone{background:var(--paper)}.lead,.list article{background:#1c1c1c}.lead p,article p{color:#d8d2c6}nav{background:rgba(18,18,18,.94)}#art-testo{color:#e8e2d8!important}}
 .partite{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 18px rgba(20,20,20,.06);margin-top:14px}
 .partite h3{font-size:20px;margin:0}
+.partite .titolo-partite{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;margin:0;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.partite .titolo-partite h3{flex:1}
+.partite .titolo-partite .conteggio{font-family:Arial,sans-serif;font-size:10.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);flex:none}
+.partite .titolo-partite .freccia{font-size:17px;font-weight:900;color:var(--red);flex:none;transition:transform .18s ease}
+.partite .titolo-partite[aria-expanded="true"] .freccia{transform:rotate(180deg)}
 .partite .nota-orari{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .partite .comp{display:flex;align-items:center;gap:10px;font-family:Arial,sans-serif;font-size:14px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin:16px 0 6px;padding:7px 10px;background:#f4ead6;border-left:5px solid var(--red);border-radius:11px;line-height:1.15}
 .partite .comp .logo-comp{width:34px;height:34px;flex:none;object-fit:contain;background:#fff;border:1px solid var(--soft);border-radius:9px;padding:3px}
@@ -193,7 +198,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.8</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 6.9</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -341,6 +346,22 @@ function htmlCompetizione(tag,classeExtra,conClassifica){
   +'<div class="classifica-live" data-class-key="'+esc(k)+'" style="display:'+(aperta?'block':'none')+'">'
   +(aperta&&window.__classCache&&window.__classCache[k]?window.__classCache[k].html:'<p class="classifica-nota">Carico la classifica\u2026</p>')+'</div>';
 }
+// Tendina Partite di oggi (richiesta Matteo 27/12/2026): aperta o chiusa a tap sul
+// titolo, cosi' le notizie Sport non restano troppo in basso. La scelta resta
+// memorizzata sul telefono e sopravvive agli aggiornamenti ogni minuto.
+function partiteAperte(){
+ if(window.__partiteAperte!=null)return window.__partiteAperte;
+ try{window.__partiteAperte=localStorage.getItem('edicolaPartiteAperte')!=='0'}catch(e){window.__partiteAperte=true}
+ return window.__partiteAperte;
+}
+function togglePartite(el){
+ const aperte=!partiteAperte();window.__partiteAperte=aperte;
+ try{localStorage.setItem('edicolaPartiteAperte',aperte?'1':'0')}catch(e){}
+ el.setAttribute('aria-expanded',aperte?'true':'false');
+ const elenco=document.getElementById('elenco-partite');
+ if(elenco)elenco.style.display=aperte?'block':'none';
+ if(aperte){mostraRisultatiSalvati();aggiornaLive(true);aggiornaClassificheAperte()}
+}
 function renderPartite(righe){
  const el=document.getElementById('blocco-partite');if(!el)return;
  const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');
@@ -355,13 +376,14 @@ function renderPartite(righe){
  }
  const ordine=[];const gruppi={};
  partite.forEach(r=>{const c=decodifica(r.tag||'Calcio');if(!gruppi[c]){gruppi[c]=[];ordine.push(c)}gruppi[c].push(r)});
- el.innerHTML= '<h3>Partite di oggi</h3>'
+ const aperte=partiteAperte();
+ el.innerHTML= '<button type="button" class="titolo-partite" aria-expanded="'+(aperte?'true':'false')+'" onclick="togglePartite(this)"><h3>Partite di oggi</h3><span class="conteggio">'+partite.length+(partite.length===1?' partita':' partite')+'</span><span class="freccia" aria-hidden="true">\u25be</span></button>'
+  +'<div id="elenco-partite" style="display:'+(aperte?'block':'none')+'">'
   +ordine.map(c=>htmlCompetizione(c,'',true)+gruppi[c].map(r=>{
      const m=String(r.data||'').match(/(\d{2}:\d{2})/);
      const k=chiavePartita(r);
      return '<div class="gara" role="button" tabindex="0" aria-expanded="false" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div class="ora-gara">'+esc(m?m[1]:'')+'</div><div><div class="squadre">'+esc(r.titolo)+'</div>'+(r.testo?'<div class="canale">'+esc(r.testo)+'</div>':'')+'<div class="marcatori-riga" data-gol-key="'+esc(k)+'"></div></div><div class="risultato" data-live-key="'+esc(k)+'"></div></div><div class="formazioni" data-form-key="'+esc(k)+'" style="display:none"></div>';
-   }).join('')).join('')
-  
+   }).join('')).join('')+'</div>';
  window.__partiteOggi=partite; mostraRisultatiSalvati(); ripristinaFormazioniAperte(); aggiornaLive(); aggiornaClassificheAperte();
 }
 
@@ -572,6 +594,7 @@ function toggleClassifica(el){
  caricaClassifica(k,tag,panel,false);
 }
 function aggiornaClassificheAperte(){
+ if(!partiteAperte())return;
  if(!window.__classAperte||!window.__classAperte.size)return;
  document.querySelectorAll('[data-comp-key]').forEach(el=>{
   const k=el.getAttribute('data-comp-key');

@@ -202,7 +202,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.1</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.2</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -376,8 +376,8 @@ function renderPartite(righe){
  if(!partite.length||(nessuna&&partite.length===1)){
   el.innerHTML='<h3>Partite di oggi</h3><p style="margin:12px 0 0;font-size:15.5px;line-height:1.45">'
    +(nessuna?esc(nessuna.titolo)+(nessuna.testo?'<br><span style="color:var(--muted)">'+esc(nessuna.testo)+'</span>':''):'Nessuna partita dei principali campionati oggi.')
-   +'</p>'+htmlSezioneGiornata();
-  window.__partiteOggi=[];renderDirettaHome([]);if(giornataAperta())caricaGiornata(false);return;
+   +'</p>'+htmlSezioneGiornata(false);
+  window.__partiteOggi=[];renderDirettaHome([]);verificaGiornata();if(giornataAperta())caricaGiornata(false);return;
  }
  const ordine=[];const gruppi={};
  partite.forEach(r=>{const c=decodifica(r.tag||'Calcio');if(!gruppi[c]){gruppi[c]=[];ordine.push(c)}gruppi[c].push(r)});
@@ -388,8 +388,8 @@ function renderPartite(righe){
      const m=String(r.data||'').match(/(\d{2}:\d{2})/);
      const k=chiavePartita(r);
      return '<div class="gara" role="button" tabindex="0" aria-expanded="false" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)"><div class="ora-gara">'+esc(m?m[1]:'')+'</div><div><div class="squadre">'+esc(r.titolo)+'</div>'+(r.testo?'<div class="canale">'+esc(r.testo)+'</div>':'')+'<div class="marcatori-riga" data-gol-key="'+esc(k)+'"></div></div><div class="risultato" data-live-key="'+esc(k)+'"></div></div><div class="formazioni" data-form-key="'+esc(k)+'" style="display:none"></div>';
-   }).join('')).join('')+'</div>'+htmlSezioneGiornata();
- window.__partiteOggi=partite; mostraRisultatiSalvati(); ripristinaFormazioniAperte(); aggiornaLive(); aggiornaClassificheAperte();if(giornataAperta())caricaGiornata(false);
+   }).join('')).join('')+'</div>'+htmlSezioneGiornata(true);
+ window.__partiteOggi=partite; mostraRisultatiSalvati(); ripristinaFormazioniAperte(); aggiornaLive(); aggiornaClassificheAperte();verificaGiornata();if(giornataAperta())caricaGiornata(false);
 }
 
 // ===== In diretta ora in Prima pagina SOPRA la notizia principale (v4.8; sopra lead v5.0, richiesta Matteo 26/12/2026 15:19 CET) =====
@@ -572,13 +572,28 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)retur
 
 
 
-// ===== Giornata completa a tendina (scelta Matteo 27/12/2026) =====
-// Sotto Partite di oggi: tutto il turno in corso di ogni campionato principale,
-// partite gia' giocate con risultato e quelle da giocare con data e ora italiana.
+// ===== Giornata a tendina (scelta Matteo 27/12/2026; gestione corretta 28/12/2026) =====
+// Sotto Partite di oggi, con titolo scelto in base al calendario vero:
+// - "Giornata completa" solo se un turno e' davvero in corso: partite oggi,
+//   oppure turno a cavallo di oggi (ieri e domani, oggi pausa in mezzo).
+//   Squadre diverse ieri/domani non bastano a dirlo: a Natale la Premier
+//   gioca il 27 e il 29 con squadre diverse, ma sono due turni diversi.
+//   Decide la classifica: se domani le squadre hanno una partita giocata
+//   in meno di quelle di ieri, il turno e' lo stesso; se sono pari, il
+//   turno di ieri e' finito e domani ne inizia uno nuovo. Entrano solo
+//   quei campionati:
+//   un campionato il cui turno e' finito ieri non resta appeso sotto le
+//   partite di oggi degli altri.
+// - "Prossima giornata" se oggi non si gioca e nessun turno e' in corso:
+//   il prossimo turno che inizia entro una settimana, solo i campionati
+//   che iniziano quel giorno, ricostruito in avanti da quel giorno (mai
+//   pescando partite del turno precedente). Cosi' in un giorno senza
+//   partite non compare la giornata gia' finita ieri.
+// - Se entro una settimana non inizia nessun turno, la riga sparisce.
 // ESPN non etichetta il numero di giornata: il turno si ricostruisce dai giorni
-// intorno a oggi tenendo le partite in cui ogni squadra compare una sola volta,
-// partendo da oggi e allargando ai giorni vicini finche' il turno e' completo.
-// Chiusa di default, scelta memorizzata; tap su una partita apre le formazioni.
+// intorno all'ancora tenendo le partite in cui ogni squadra compare una sola
+// volta. Partite gia' giocate con risultato, da giocare con data e ora
+// italiana. Chiusa di default, scelta memorizzata; tap apre le formazioni.
 const CAMPIONATI_GIORNATA=[
  {nome:'Serie A',cod:'ita.1',partite:10},{nome:'Serie B',cod:'ita.2',partite:10},
  {nome:'Premier League',cod:'eng.1',partite:10},{nome:'Bundesliga',cod:'ger.1',partite:9},
@@ -592,11 +607,25 @@ function giornataAperta(){
  try{window.__giornataAperta=localStorage.getItem('edicolaGiornataAperta')==='1'}catch(e){window.__giornataAperta=false}
  return window.__giornataAperta;
 }
-function htmlSezioneGiornata(){
+function htmlSezioneGiornata(partiteOggi){
  const aperta=giornataAperta();
- return '<div class="sezione-giornata"><button type="button" class="titolo-partite" aria-expanded="'+(aperta?'true':'false')+'" onclick="toggleGiornata(this)"><h3>Giornata completa</h3><span class="freccia" aria-hidden="true">\u25be</span></button>'
+ // Titolo provvisorio dalle partite di oggi nel foglio; verificaGiornata()
+ // lo corregge col calendario vero (turno a cavallo, prossima, nessuna).
+ const sel=window.__giornataSelezione;
+ const titolo=sel&&sel.valore?sel.valore.titolo:(partiteOggi?'Giornata completa':'Prossima giornata');
+ const nascosta=sel&&sel.valore&&sel.valore.modo==='nessuna';
+ return '<div class="sezione-giornata" id="sezione-giornata"'+(nascosta?' style="display:none"':'')+'><button type="button" class="titolo-partite" aria-expanded="'+(aperta?'true':'false')+'" onclick="toggleGiornata(this)"><h3 id="titolo-giornata">'+esc(titolo)+'</h3><span class="freccia" aria-hidden="true">\u25be</span></button>'
   +'<div id="elenco-giornata" style="display:'+(aperta?'block':'none')+'">'
-  +(window.__giornataCache?window.__giornataCache.html:'<p class="classifica-nota">Carico la giornata\u2026</p>')+'</div></div>';
+  +(window.__giornataCache&&window.__giornataCache.chiave===ymdData(new Date())?window.__giornataCache.html:'<p class="classifica-nota">Carico la giornata\u2026</p>')+'</div></div>';
+}
+function applicaSelezioneGiornata(sel){
+ const box=document.getElementById('sezione-giornata');
+ if(box)box.style.display=sel.modo==='nessuna'?'none':'';
+ const t=document.getElementById('titolo-giornata');
+ if(t&&sel.titolo)t.textContent=sel.titolo;
+}
+async function verificaGiornata(){
+ try{applicaSelezioneGiornata(await selezioneGiornata())}catch(e){}
 }
 function toggleGiornata(el){
  const aperta=!giornataAperta();window.__giornataAperta=aperta;
@@ -619,7 +648,17 @@ async function eventiLegaData(cod,ymd){
   __liveUltimoFetch[chiave]=Date.now();__liveEventiCache[chiave]=ev;return ev;
  }catch(e){return __liveEventiCache[chiave]||[]}
 }
-async function turnoCampionato(camp,ancoraOffset){
+function squadreEventi(eventi){
+ const s=new Set();
+ (eventi||[]).forEach(ev=>{
+  const c=(ev.competitions||[])[0];if(!c||!c.competitors)return;
+  c.competitors.forEach(x=>{const id=String((x.team||{}).id||'');if(id)s.add(id)});
+ });
+ return s;
+}
+// offsetGiorni: giorni da leggere in ordine, il primo e' l'ancora del turno.
+// L'ordine decide da dove si completa il turno (vedi selezioneGiornata).
+async function turnoCampionato(camp,offsetGiorni){
  const oggi=new Date();oggi.setHours(12,0,0,0);
  const squadre=new Set();const scelte=[];const ids=new Set();
  const aggiungi=eventi=>{
@@ -631,48 +670,108 @@ async function turnoCampionato(camp,ancoraOffset){
    squadre.add(idCasa);squadre.add(idFuori);ids.add(String(ev.id));scelte.push(ev);
   });
  };
- const dataOffset=o=>{const d=new Date(oggi.getTime()+o*86400000);return ymdData(d)};
- aggiungi(await eventiLegaData(camp.cod,dataOffset(ancoraOffset)));
- for(const dist of [1,2,3,4]){
+ const dataOffset=o=>ymdData(new Date(oggi.getTime()+o*86400000));
+ for(const o of offsetGiorni){
   if(scelte.length>=camp.partite)break;
-  for(const o of [ancoraOffset-dist,ancoraOffset+dist]){
-   if(scelte.length>=camp.partite)break;
-   aggiungi(await eventiLegaData(camp.cod,dataOffset(o)));
-  }
+  aggiungi(await eventiLegaData(camp.cod,dataOffset(o)));
  }
  scelte.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  return scelte;
 }
+// Ieri e domani senza partite oggi: stesso turno con pausa in mezzo, o
+// turno finito ieri e nuovo turno domani? Se una squadra gioca sia ieri
+// sia domani sono due turni. Altrimenti decide la classifica ESPN: nel
+// turno a cavallo le squadre di domani hanno una partita giocata in meno
+// di quelle di ieri; in due turni consecutivi sono pari (caso Premier
+// 27+29 dicembre 2026, squadre diverse ma turni diversi). Senza classifica
+// ripiega sul completamento all'indietro: se il turno di ieri si completa
+// con i giorni prima, era gia' finito.
+async function turnoACavallo(camp,p){
+ const ieriSq=squadreEventi(p.ieri),domaniSq=squadreEventi(p.domani);
+ let diverse=true;domaniSq.forEach(id=>{if(ieriSq.has(id))diverse=false});
+ if(!diverse)return false;
+ try{
+  const resp=await fetch('https://site.api.espn.com/apis/v2/sports/soccer/'+camp.cod+'/standings');
+  if(!resp.ok)throw new Error('standings');
+  const dati=await resp.json();
+  const giocate={};
+  (dati.children||[]).forEach(ch=>((ch.standings||{}).entries||[]).forEach(e=>{
+   const id=String((e.team||{}).id||'');if(id)giocate[id]=statClassifica(e,'gamesPlayed');
+  }));
+  const mediana=set=>{
+   const v=[...set].map(id=>giocate[id]).filter(x=>x!=null).sort((a,b)=>a-b);
+   return v.length?v[Math.floor(v.length/2)]:null;
+  };
+  const mIeri=mediana(ieriSq),mDomani=mediana(domaniSq);
+  if(mIeri!=null&&mDomani!=null)return mDomani<mIeri;
+  throw new Error('vuota');
+ }catch(e){
+  const indietro=await turnoCampionato(camp,[-1,-2,-3,-4]);
+  return indietro.length<camp.partite;
+ }
+}
+// Decide cosa mostrare sotto Partite di oggi (regola nel commento in testa):
+// turno in corso, prossima giornata entro una settimana, oppure niente.
+// La scelta resta in cache 10 minuti (2 se nessuna, per riprovare presto
+// dopo un errore di rete) e si rifa' da sola al cambio di giorno.
+async function selezioneGiornata(){
+ const oggi=new Date();oggi.setHours(12,0,0,0);
+ const dataOffset=o=>ymdData(new Date(oggi.getTime()+o*86400000));
+ const chiave=dataOffset(0);
+ const cache=window.__giornataSelezione;
+ if(cache&&cache.chiave===chiave&&Date.now()-cache.quando<(cache.valore.modo==='nessuna'?120000:600000))return cache.valore;
+ const probe={};
+ await Promise.all(CAMPIONATI_GIORNATA.map(async camp=>{
+  const [ieri,oggiEv,domani]=await Promise.all([
+   eventiLegaData(camp.cod,dataOffset(-1)),
+   eventiLegaData(camp.cod,dataOffset(0)),
+   eventiLegaData(camp.cod,dataOffset(1))
+  ]);
+  probe[camp.cod]={ieri:ieri,oggi:oggiEv,domani:domani};
+ }));
+ // Turno in corso: partite oggi, oppure turno a cavallo di oggi.
+ const inCorso=[];
+ await Promise.all(CAMPIONATI_GIORNATA.map(async camp=>{
+  const p=probe[camp.cod];
+  if(p.oggi.length){inCorso.push({camp:camp,offset:[0,-1,1,-2,2,-3,3,-4,4]});return}
+  if(p.ieri.length&&p.domani.length&&await turnoACavallo(camp,p)){
+   inCorso.push({camp:camp,offset:[-1,1,2,-2,3,-3,4,-4]});
+  }
+ }));
+ inCorso.sort((a,b)=>CAMPIONATI_GIORNATA.indexOf(a.camp)-CAMPIONATI_GIORNATA.indexOf(b.camp));
+ let valore;
+ if(inCorso.length){
+  valore={modo:'in-corso',titolo:'Giornata completa',campionati:inCorso};
+ }else{
+  // Nessun turno in corso: il prossimo che inizia entro una settimana,
+  // solo i campionati che iniziano quel giorno, completati in avanti.
+  let prossimi=[];
+  for(let o=1;o<=7&&!prossimi.length;o++){
+   const trovati=[];
+   await Promise.all(CAMPIONATI_GIORNATA.map(async camp=>{
+    const ev=o===1?probe[camp.cod].domani:await eventiLegaData(camp.cod,dataOffset(o));
+    if(ev.length)trovati.push({camp:camp,offset:[o,o+1,o+2,o+3,o+4]});
+   }));
+   prossimi=trovati;
+  }
+  valore=prossimi.length
+   ?{modo:'prossima',titolo:'Prossima giornata',campionati:prossimi}
+   :{modo:'nessuna',titolo:'',campionati:[]};
+ }
+ window.__giornataSelezione={chiave:chiave,quando:Date.now(),valore:valore};
+ return valore;
+}
 async function caricaGiornata(forza){
  if(window.__giornataInCorso)return;
- if(!forza&&window.__giornataCache&&Date.now()-window.__giornataCache.quando<45000){
+ if(!forza&&window.__giornataCache&&window.__giornataCache.chiave===ymdData(new Date())&&Date.now()-window.__giornataCache.quando<45000){
   const el0=document.getElementById('elenco-giornata');if(el0&&giornataAperta())el0.innerHTML=window.__giornataCache.html;return;
  }
  window.__giornataInCorso=true;
  try{
-  const oggi=new Date();oggi.setHours(12,0,0,0);
-  const dataOffset=o=>ymdData(new Date(oggi.getTime()+o*86400000));
-  // Campionati con partite oggi, ieri o domani: il loro turno e' in corso.
-  const ancore={};
-  await Promise.all(CAMPIONATI_GIORNATA.map(async camp=>{
-   for(const o of [0,-1,1]){
-    const ev=await eventiLegaData(camp.cod,dataOffset(o));
-    if(ev.length){ancore[camp.cod]=o;break}
-   }
-  }));
-  let campionati=CAMPIONATI_GIORNATA.filter(c=>ancore[c.cod]!=null);
-  if(!campionati.length){
-   // Nessun turno in corso: mostra il prossimo turno che inizia entro una settimana.
-   for(let o=2;o<=7&&!campionati.length;o++){
-    const trovati=[];
-    await Promise.all(CAMPIONATI_GIORNATA.map(async camp=>{
-     const ev=await eventiLegaData(camp.cod,dataOffset(o));
-     if(ev.length){ancore[camp.cod]=o;trovati.push(camp)}
-    }));
-    campionati=trovati;
-   }
-  }
-  const turni=await Promise.all(campionati.map(async camp=>({camp:camp,eventi:await turnoCampionato(camp,ancore[camp.cod])})));
+  const sel=await selezioneGiornata();
+  applicaSelezioneGiornata(sel);
+  if(sel.modo==='nessuna'){window.__giornataCache=null;return}
+  const turni=await Promise.all(sel.campionati.map(async x=>({camp:x.camp,eventi:await turnoCampionato(x.camp,x.offset)})));
   window.__giornataPartite=window.__giornataPartite||{};
   window.__eventiPartite=window.__eventiPartite||{};
   const giorni=['dom','lun','mar','mer','gio','ven','sab'];
@@ -701,8 +800,8 @@ async function caricaGiornata(forza){
       +'<div class="risultato">'+(risultato||'')+'</div></div>'
       +'<div class="formazioni" data-form-key="'+esc(k)+'" style="display:'+(aperta?'block':'none')+'">'+(aperta?(cache?cache.html:'<p class="form-nota">\u2026</p>'):'')+'</div>';
     }).join('')
-  ).join('')||'<p class="classifica-nota">Nessuna giornata in corso nei campionati principali.</p>';
-  window.__giornataCache={html:html,quando:Date.now()};
+  ).join('')||'<p class="classifica-nota">Giornata non disponibile al momento.</p>';
+  window.__giornataCache={html:html,quando:Date.now(),chiave:ymdData(new Date())};
   const el=document.getElementById('elenco-giornata');
   if(el&&giornataAperta()){el.innerHTML=html;ripristinaFormazioniAperte()}
  }catch(e){

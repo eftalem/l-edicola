@@ -75,9 +75,11 @@ article h3{font-size:20px;line-height:1.15}
 .partite .titolo-partite .freccia{font-size:17px;font-weight:900;color:var(--red);flex:none;transition:transform .18s ease}
 .partite .titolo-partite[aria-expanded="true"] .freccia{transform:rotate(180deg)}
 .partite .sezione-giornata{margin-top:18px;border-top:1px solid var(--soft);padding-top:14px}
-.partite .gara-giornata{grid-template-columns:78px 1fr auto}
-.partite .data-gara{font-family:Arial,sans-serif;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.35}
-.partite .data-gara .ora{display:block;font-size:14px;font-weight:900;color:var(--red);letter-spacing:0}
+.partite .gara-giornata{grid-template-columns:52px 1fr auto}
+.partite .giorno-giornata{display:flex;align-items:baseline;gap:9px;margin:22px 0 2px;padding:9px 11px;background:#f7f2e7;border:1px solid var(--soft);border-radius:10px;font-family:Arial,sans-serif}
+.partite .comp+.giorno-giornata{margin-top:10px}
+.partite .giorno-giornata .giorno-nome{font-size:13.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.partite .giorno-giornata .giorno-rel{font-size:10.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--red)}
 .partite .nota-orari{font-family:Arial,sans-serif;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .partite .comp{display:flex;align-items:center;gap:10px;font-family:Arial,sans-serif;font-size:14px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);margin:16px 0 6px;padding:7px 10px;background:#f4ead6;border-left:5px solid var(--red);border-radius:11px;line-height:1.15}
 .partite .comp .logo-comp{width:34px;height:34px;flex:none;object-fit:contain;background:#fff;border:1px solid var(--soft);border-radius:9px;padding:3px}
@@ -196,13 +198,13 @@ article h3{font-size:20px;line-height:1.15}
 .partite .classifica-live .logo-sq{width:19px;height:19px;object-fit:contain;vertical-align:-5px;margin-right:6px}
 .partite .classifica-live .punto-live-sq{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:1px}
 .partite .classifica-nota{font-size:13.5px;color:var(--muted);font-style:italic;padding:10px;margin:0}
-@media (prefers-color-scheme:dark){.partite{background:#1c1c1c}.partite .comp{background:#2b2b2b;color:#fff}.partite .comp .logo-comp{background:#fff;border-color:#444}}
+@media (prefers-color-scheme:dark){.partite{background:#1c1c1c}.partite .comp{background:#2b2b2b;color:#fff}.partite .comp .logo-comp{background:#fff;border-color:#444}.partite .giorno-giornata{background:#262626}}
 
 @keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.2</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.3</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -774,9 +776,16 @@ async function caricaGiornata(forza){
   const turni=await Promise.all(sel.campionati.map(async x=>({camp:x.camp,eventi:await turnoCampionato(x.camp,x.offset)})));
   window.__giornataPartite=window.__giornataPartite||{};
   window.__eventiPartite=window.__eventiPartite||{};
-  const giorni=['dom','lun','mar','mer','gio','ven','sab'];
-  const html=turni.filter(t=>t.eventi.length).map(t=>
-   htmlCompetizione(t.camp.nome)
+  // Divisione netta per data (richiesta Matteo 28/12/2026): ogni giorno del
+  // turno ha la sua banda con data intera (e Ieri/Oggi/Domani quando vale),
+  // cosi' le partite di giorni diversi non si confondono; nella riga resta
+  // solo l'orario italiano.
+  const giorniInteri=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+  const mesi=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  const oggiMezzanotte=new Date();oggiMezzanotte.setHours(0,0,0,0);
+  const html=turni.filter(t=>t.eventi.length).map(t=>{
+   let ultimoGiorno='';
+   return htmlCompetizione(t.camp.nome)
    +t.eventi.map(ev=>{
      const c=(ev.competitions||[])[0];
      const casa=c.competitors.find(x=>x.homeAway==='home')||c.competitors[0];
@@ -793,14 +802,24 @@ async function caricaGiornata(forza){
      const risultato=htmlRisultato(ev);
      const aperta=window.__formAperte&&window.__formAperte.has(k);
      const cache=aperta&&window.__formCache?window.__formCache[k]:null;
-     return '<div class="gara gara-giornata" role="button" tabindex="0" aria-expanded="'+(aperta?'true':'false')+'" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)">'
-      +'<div class="data-gara">'+giorni[quando.getDay()]+' '+quando.getDate()+'/'+(quando.getMonth()+1)
-      +'<span class="ora">'+String(quando.getHours()).padStart(2,'0')+':'+String(quando.getMinutes()).padStart(2,'0')+'</span></div>'
+     const giornoKey=dataIt.slice(0,10);
+     let banda='';
+     if(giornoKey!==ultimoGiorno){
+      ultimoGiorno=giornoKey;
+      const mezzanotte=new Date(quando);mezzanotte.setHours(0,0,0,0);
+      const scarto=Math.round((mezzanotte-oggiMezzanotte)/86400000);
+      const relativo=scarto===0?'Oggi':scarto===1?'Domani':scarto===-1?'Ieri':'';
+      banda='<div class="giorno-giornata"><span class="giorno-nome">'+giorniInteri[quando.getDay()]+' '+quando.getDate()+' '+mesi[quando.getMonth()]
+       +(quando.getFullYear()!==oggiMezzanotte.getFullYear()?' '+quando.getFullYear():'')+'</span>'
+       +(relativo?'<span class="giorno-rel">'+relativo+'</span>':'')+'</div>';
+     }
+     return banda+'<div class="gara gara-giornata" role="button" tabindex="0" aria-expanded="'+(aperta?'true':'false')+'" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)">'
+      +'<div class="ora-gara">'+String(quando.getHours()).padStart(2,'0')+':'+String(quando.getMinutes()).padStart(2,'0')+'</div>'
       +'<div><div class="squadre">'+esc(titolo)+'</div>'+(gol?'<div class="marcatori-riga">'+gol+'</div>':'')+'</div>'
       +'<div class="risultato">'+(risultato||'')+'</div></div>'
       +'<div class="formazioni" data-form-key="'+esc(k)+'" style="display:'+(aperta?'block':'none')+'">'+(aperta?(cache?cache.html:'<p class="form-nota">\u2026</p>'):'')+'</div>';
-    }).join('')
-  ).join('')||'<p class="classifica-nota">Giornata non disponibile al momento.</p>';
+    }).join('');
+  }).join('')||'<p class="classifica-nota">Giornata non disponibile al momento.</p>';
   window.__giornataCache={html:html,quando:Date.now(),chiave:ymdData(new Date())};
   const el=document.getElementById('elenco-giornata');
   if(el&&giornataAperta()){el.innerHTML=html;ripristinaFormazioniAperte()}

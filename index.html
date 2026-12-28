@@ -204,7 +204,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.3</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.4</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -370,6 +370,9 @@ function togglePartite(el){
 }
 function renderPartite(righe){
  const el=document.getElementById('blocco-partite');if(!el)return;
+ // Righe partite di qualsiasi giorno con canale: servono alla Giornata
+ // completa/Prossima giornata (canale italiano esatto da palinsesto).
+ window.__canaliPartite=(righe||[]).filter(r=>r.sezione==='partite'&&String(r.testo||'').trim());
  const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');
  const partite=(righe||[]).filter(r=>r.sezione==='partite'&&String(r.data||'').slice(0,10)===oggiIso)
    .slice().sort((a,b)=>String(a.data).localeCompare(String(b.data)));
@@ -763,6 +766,29 @@ async function selezioneGiornata(){
  window.__giornataSelezione={chiave:chiave,quando:Date.now(),valore:valore};
  return valore;
 }
+// Canale italiano della partita (richiesta Matteo 28/12/2026): prima il
+// canale esatto da palinsesto scritto nel foglio nelle righe partite (anche
+// future, entro 7 giorni), altrimenti l'emittente che detiene i diritti in
+// Italia per quella competizione. Mai un canale specifico inventato.
+const CANALE_DIRITTI={
+ 'ita.1':'DAZN','ita.2':'DAZN · LaB Channel','eng.1':'Sky Sport · NOW',
+ 'ger.1':'Sky Sport · NOW','fra.1':'Ligue 1+','esp.1':'DAZN',
+ 'uefa.champions':'Sky Sport · NOW','uefa.europa':'Sky Sport · NOW',
+ 'uefa.europa.conf':'Sky Sport · NOW'
+};
+function canaleItaliano(camp,riga){
+ const giorno=String(riga.data||'').slice(0,10);
+ const squadre=String(riga.titolo||'').split(/\s+[-–—]\s+/);
+ const esatta=(window.__canaliPartite||[]).find(r=>{
+  if(String(r.data||'').slice(0,10)!==giorno)return false;
+  if(normSquadra(r.tag)!==normSquadra(camp.nome)&&codiciLega(r.tag).indexOf(camp.cod)<0)return false;
+  const altre=String(r.titolo||'').split(/\s+[-–—]\s+/);
+  return squadre.length>=2&&altre.length>=2
+   &&punteggioSquadra(squadre[0],altre[0])>=1.5
+   &&punteggioSquadra(squadre[1],altre[1])>=1.5;
+ });
+ return esatta?decodifica(esatta.testo):(CANALE_DIRITTI[camp.cod]||'');
+}
 async function caricaGiornata(forza){
  if(window.__giornataInCorso)return;
  if(!forza&&window.__giornataCache&&window.__giornataCache.chiave===ymdData(new Date())&&Date.now()-window.__giornataCache.quando<45000){
@@ -813,9 +839,12 @@ async function caricaGiornata(forza){
        +(quando.getFullYear()!==oggiMezzanotte.getFullYear()?' '+quando.getFullYear():'')+'</span>'
        +(relativo?'<span class="giorno-rel">'+relativo+'</span>':'')+'</div>';
      }
+     const canale=canaleItaliano(t.camp,riga);
      return banda+'<div class="gara gara-giornata" role="button" tabindex="0" aria-expanded="'+(aperta?'true':'false')+'" data-gara-key="'+esc(k)+'" onclick="toggleFormazioni(this)">'
       +'<div class="ora-gara">'+String(quando.getHours()).padStart(2,'0')+':'+String(quando.getMinutes()).padStart(2,'0')+'</div>'
-      +'<div><div class="squadre">'+esc(titolo)+'</div>'+(gol?'<div class="marcatori-riga">'+gol+'</div>':'')+'</div>'
+      +'<div><div class="squadre">'+esc(titolo)+'</div>'
+      +(canale?'<div class="canale">'+esc(canale)+'</div>':'')
+      +(gol?'<div class="marcatori-riga">'+gol+'</div>':'')+'</div>'
       +'<div class="risultato">'+(risultato||'')+'</div></div>'
       +'<div class="formazioni" data-form-key="'+esc(k)+'" style="display:'+(aperta?'block':'none')+'">'+(aperta?(cache?cache.html:'<p class="form-nota">\u2026</p>'):'')+'</div>';
     }).join('');

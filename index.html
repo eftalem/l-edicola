@@ -204,7 +204,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.4</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.5</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -1518,14 +1518,27 @@ function renderDati(dati){
  const leadSheet=rows.find(r=>r.sezione==='home');
  const lead=leadSheet||rows.find(r=>r.sezione==='news')||rows[0];
  const chiaveLead=lead?chiaveNotizia(lead):null;
- // In breve: mai la stessa notizia della Prima pagina e mai duplicati tra loro.
+ // In breve: 10 notizie bilanciate tra Cronaca, Sport e Roma, alternate
+ // sezione per sezione (mai una sezione sola in Prima pagina solo perche'
+ // in quel momento e' la piu' fresca). Mai la lead, mai duplicati; se una
+ // sezione e' vuota, le altre riempiono i posti liberi.
  const visteInBreve=new Set(chiaveLead?[chiaveLead]:[]);
+ const codeInBreve={news:[],sport:[],roma:[]};
+ rows.forEach(r=>{const k=chiaveNotizia(r);if(codeInBreve[r.sezione]&&!visteInBreve.has(k)){visteInBreve.add(k);codeInBreve[r.sezione].push(r)}});
  const inBreve=[];
- rows.forEach(r=>{const k=chiaveNotizia(r);if(inBreve.length<4&&!visteInBreve.has(k)){visteInBreve.add(k);inBreve.push(r)}});
+ while(inBreve.length<10){
+  let aggiunta=false;
+  for(const sec of ['news','sport','roma']){
+   if(inBreve.length>=10)break;
+   const prossima=codeInBreve[sec].shift();
+   if(prossima){inBreve.push(prossima);aggiunta=true}
+  }
+  if(!aggiunta)break;
+ }
  const by={home:inBreve,news:[],sport:[],cultura:[],roma:[],economia:[]};
  const visteSezione={news:new Set(),sport:new Set(),cultura:new Set(),roma:new Set(),economia:new Set()};
  rows.forEach(r=>{const sec=r.sezione==='hp'?'cultura':(r.sezione==='casa'?'economia':r.sezione);if(sec!=='home'&&by[sec]){const k=chiaveNotizia(r);if(!visteSezione[sec].has(k)){visteSezione[sec].add(k);by[sec].push(r)}}});
- Object.keys(by).forEach(sec=>{const el=document.getElementById('lista-'+sec);if(el)el.innerHTML=by[sec].slice(0,sec==='home'?4:10).map(r=>articolo(r,rows.indexOf(r))).join('')});
+ Object.keys(by).forEach(sec=>{const el=document.getElementById('lista-'+sec);if(el)el.innerHTML=by[sec].slice(0,sec==='home'?10:10).map(r=>articolo(r,rows.indexOf(r))).join('')});
  if(lead){window.__leadIndex=rows.indexOf(lead);document.getElementById('lead-title').textContent=decodifica(lead.titolo);document.getElementById('lead-text').textContent=decodifica(lead.testo);const _lf=lead.immagine||(String(lead.icona||'').indexOf('http')===0?lead.icona:'');const _lfi=document.getElementById('lead-foto');_lfi.style.display=_lf?'block':'none';if(_lf)_lfi.src=fotoLeggera(_lf);document.getElementById('lead-kicker').textContent=decodifica(lead.tag||'Prima pagina');document.getElementById('lead-ora').textContent=oraNotizia(lead.data);}
  else{window.__leadIndex=null;document.getElementById('lead-title').textContent='…';document.getElementById('lead-text').textContent='';document.getElementById('lead-ora').textContent='';document.getElementById('lead-foto').style.display='none';}
  renderClassifica(dati.classifica);

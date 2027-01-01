@@ -204,7 +204,7 @@ article h3{font-size:20px;line-height:1.15}
 
 @keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
 
-/* Versione 8.5: edizione desktop professionale, stesso sito e stessi dati.
+/* Versione 8.6: edizione desktop professionale, stesso sito e stessi dati.
    Sotto i 900px resta l'app mobile; da tablet/PC diventa un giornale web
    a tutta larghezza con navigazione superiore, apertura editoriale,
    griglie per tema/sezione e pagina articolo da lettura lunga. */
@@ -288,7 +288,7 @@ article h3{font-size:20px;line-height:1.15}
  #screen-cerca .lead{background:#1c1c1c}
 }
 
-/* Versione 8.5: desktop denso stile Sky TG24, ticker continuo e rail. */
+/* Versione 8.6: desktop denso stile Sky TG24, ticker continuo e rail. */
 .rail-desktop{display:none}
 @media (min-width:1024px){
  .phone{padding-top:70px}
@@ -338,7 +338,7 @@ article h3{font-size:20px;line-height:1.15}
 }
 @media (prefers-reduced-motion:reduce){.ticker-run{animation:none}}
 
-/* Versione 8.5: niente vuoto sotto la lead; In breve sale nella colonna
+/* Versione 8.6: niente vuoto sotto la lead; In breve sale nella colonna
    principale mentre la rail continua a destra. Ticker molto piu' lento. */
 @media (min-width:1024px){
  .ticker-run{animation-duration:120s}
@@ -353,7 +353,7 @@ article h3{font-size:20px;line-height:1.15}
  #screen-home #lista-home{grid-column:1;grid-row:4;grid-template-columns:repeat(2,minmax(0,1fr));align-self:start}
 }
 
-/* Versione 8.5: categorie speciali dinamiche sui temi del momento. */
+/* Versione 8.6: categorie speciali dinamiche sui temi del momento. */
 .speciali-home{margin:24px 0 4px}
 .speciali-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:10px}
 .speciali-head h2{font-size:28px;letter-spacing:-.03em;margin:0}
@@ -382,7 +382,7 @@ article h3{font-size:20px;line-height:1.15}
  .back-speciale{margin-top:6px}
 }
 
-/* Versione 8.5: scorrimento piu' fluido.
+/* Versione 8.6: scorrimento piu' fluido.
    Le card fuori schermo non vengono disegnate finche' non servono;
    niente blur costoso sulla barra mobile; foto con spazio gia' riservato. */
 html{-webkit-text-size-adjust:100%}
@@ -400,13 +400,13 @@ body{overscroll-behavior-y:none}
 .ultime-bar.ticker-fermo .ticker-run{animation-play-state:paused}
 @media (min-width:1024px){nav{backdrop-filter:none;-webkit-backdrop-filter:none}}
 
-/* Versione 8.5: Indietro sempre visibile nella pagina speciale. */
+/* Versione 8.6: Indietro sempre visibile nella pagina speciale. */
 .back-speciale{position:sticky;top:calc(10px + var(--safe-top));z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.28)}
 @media (min-width:1024px){.back-speciale{top:72px}}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 8.5</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 8.6</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 <div class="ultime-bar" id="ultime-bar" aria-label="Ultime notizie"><span class="ultime-label">Ultime notizie</span><div class="ultime-track" id="ultime-track"></div></div>
 
 <section class="screen active" id="screen-home">
@@ -446,12 +446,12 @@ body{overscroll-behavior-y:none}
 <section class="screen" id="screen-articolo">
 <button onclick="tornaIndietro()" style="position:sticky;top:calc(8px + var(--safe-top));z-index:30;border:0;background:rgba(20,20,20,.88);color:#fff;font-family:Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:10px 16px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.25);margin-top:10px">← Indietro</button>
 <div class="kicker" id="art-tag"></div>
-<div class="lead"><img class="foto-lead" id="art-foto" alt="" style="display:none"><h2 id="art-titolo"></h2><p id="art-sommario" style="font-style:italic"></p><div class="byline" id="art-data"></div></div>
+<div class="lead"><img class="foto-lead" id="art-foto" alt="" referrerpolicy="no-referrer" style="display:none" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{this.style.display='none'}"><h2 id="art-titolo"></h2><p id="art-sommario" style="font-style:italic"></p><div class="byline" id="art-data"></div></div>
 <hr class="rule">
 <div id="art-testo" style="font-size:17px;line-height:1.65;color:#2b251b"></div>
 <p id="art-fonte" style="margin-top:20px;font-family:Arial,sans-serif;font-size:13px"></p>
 </section>
-<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 8.5</p></footer>
+<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 8.6</p></footer>
 </main>
 
 <nav>
@@ -492,9 +492,9 @@ let articoli=[]; let ultimaSezione='home';
 function oraNotizia(d){if(!d)return '';const m=String(d).match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);if(m)return 'ore '+m[4];const m2=String(d).match(/(\d{2}:\d{2})/);return m2?'ore '+m2[1]:''}
 function chiaveNotizia(r){const fonte=String(r.fonte||'').trim().toLowerCase().replace(/\/+$/,'');if(fonte)return 'fonte:'+fonte;return 'titolo:'+String(r.titolo||'').trim().toLowerCase().replace(/\s+/g,' ')}
 function fotoLeggera(u){return u?'https://images.weserv.nl/?url='+encodeURIComponent(u)+'&w=700&q=70&output=jpg':''}
-function articolo(r,i,pos){const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');const nuova=r.data&&r.data===window.__dataMax&&String(r.data).slice(0,10)===oggiIso;const foto=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');return '<article onclick="apriArticolo('+i+')">'+(foto?'<img class="foto" loading="'+(pos<6?'eager':'lazy')+'" fetchpriority="'+(pos<3?'high':'low')+'" decoding="async" src="'+esc(fotoLeggera(foto))+'" data-orig="'+esc(foto)+'" alt="" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{this.remove()}">':'')+'<div class="tag">'+esc(r.tag||r.sezione)+(nuova?'<span class="badge">Nuova</span>':'')+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p></article>'}
+function articolo(r,i,pos){const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');const nuova=r.data&&r.data===window.__dataMax&&String(r.data).slice(0,10)===oggiIso;const foto=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');return '<article onclick="apriArticolo('+i+')">'+(foto?'<img class="foto" referrerpolicy="no-referrer" loading="'+(pos<6?'eager':'lazy')+'" fetchpriority="'+(pos<3?'high':'low')+'" decoding="async" src="'+esc(fotoLeggera(foto))+'" data-orig="'+esc(foto)+'" alt="" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{this.remove()}">':'')+'<div class="tag">'+esc(r.tag||r.sezione)+(nuova?'<span class="badge">Nuova</span>':'')+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p></article>'}
 function apriArticolo(i){const r=articoli[i];if(!r)return;ultimaSezione=document.querySelector('.screen.active').id.replace('screen-','');window.__scrollSalvato=window.scrollY;
- const _f=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');const _fi=document.getElementById('art-foto');_fi.style.display=_f?'block':'none';if(_f)_fi.src=fotoLeggera(_f);document.getElementById('art-tag').textContent=decodifica(r.tag||r.sezione);
+ const _f=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');const _fi=document.getElementById('art-foto');_fi.dataset.orig=_f||'';_fi.style.display=_f?'block':'none';if(_f)_fi.src=fotoLeggera(_f);document.getElementById('art-tag').textContent=decodifica(r.tag||r.sezione);
  document.getElementById('art-titolo').textContent=decodifica(r.titolo);
  document.getElementById('art-sommario').textContent=(decodifica(r.approfondimento||'')===decodifica(r.testo))?'':decodifica(r.testo);
  document.getElementById('art-data').textContent=oraNotizia(r.data);
@@ -516,7 +516,7 @@ function cercaNeiFeed(parole,norm){
   const tipoDi=r=>sportive.has(r.tag)?'Testate sportive':(agenzie.has(r.tag)?'Agenzie':(romaCitta.has(r.tag)?'Roma città':'Giornali'));
   const ordine=['Testate sportive','Giornali','Agenzie','Roma città'];
   const gruppi={};trovate.forEach((r,i)=>{const g=tipoDi(r);(gruppi[g]=gruppi[g]||[]).push(i)});
-  el.innerHTML=ordine.filter(g=>gruppi[g]).map((g,gi)=>'<details '+(gi===0?'open':'')+' style="background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(20,20,20,.06)"><summary style="font-family:Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red);cursor:pointer">'+esc(g)+' · '+gruppi[g].length+' notizie</summary><div class="list">'+gruppi[g].slice(0,15).map(i=>{const r=trovate[i];return '<article onclick="apriFeed('+i+')" style="cursor:pointer">'+(r.immagine?'<img class="foto" loading="eager" decoding="async" src="'+esc(fotoLeggera(r.immagine))+'" alt="" onerror="this.remove()">':'')+'<div class="tag">'+esc(r.tag)+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p></article>'}).join('')+'</div></details>').join('')||'<p style="text-align:center;color:var(--muted);font-style:italic;padding:24px 0">Nessuna notizia.</p>'};
+  el.innerHTML=ordine.filter(g=>gruppi[g]).map((g,gi)=>'<details '+(gi===0?'open':'')+' style="background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(20,20,20,.06)"><summary style="font-family:Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red);cursor:pointer">'+esc(g)+' · '+gruppi[g].length+' notizie</summary><div class="list">'+gruppi[g].slice(0,15).map(i=>{const r=trovate[i];return '<article onclick="apriFeed('+i+')" style="cursor:pointer">'+(r.immagine?'<img class="foto" referrerpolicy="no-referrer" loading="eager" decoding="async" src="'+esc(fotoLeggera(r.immagine))+'" alt="" onerror="this.remove()">':'')+'<div class="tag">'+esc(r.tag)+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p></article>'}).join('')+'</div></details>').join('')||'<p style="text-align:center;color:var(--muted);font-style:italic;padding:24px 0">Nessuna notizia.</p>'};
  if(feedCache){mostra();return}
  const cb='edicolaFeed'+Date.now();const script=document.createElement('script');
  window[cb]=function(d){delete window[cb];script.remove();feedCache=[];(d.fonti||[]).forEach(f=>{(f.items||[]).forEach(it=>{feedCache.push({sezione:f.sezione,tag:f.tag,titolo:it.titolo,testo:it.testo||'',fonte:it.link,data:it.data,immagine:it.immagine||''})})});feedCache.sort((a,b)=>String(b.data).localeCompare(String(a.data)));mostra()};
@@ -524,7 +524,7 @@ function cercaNeiFeed(parole,norm){
  script.src=DATI_URL+'?azione=rss&callback='+cb;document.body.appendChild(script);
 }
 function apriFeed(i){const r=(window.__feedRisultati||[])[i];if(!r)return;ultimaSezione='cerca';window.__scrollSalvato=window.scrollY;
- const _fi=document.getElementById('art-foto');_fi.style.display=r.immagine?'block':'none';if(r.immagine)_fi.src=fotoLeggera(r.immagine);
+ const _fi=document.getElementById('art-foto');_fi.dataset.orig=r.immagine||'';_fi.style.display=r.immagine?'block':'none';if(r.immagine)_fi.src=fotoLeggera(r.immagine);
  document.getElementById('art-tag').textContent=decodifica(r.tag);
  document.getElementById('art-titolo').textContent=decodifica(r.titolo);
  document.getElementById('art-sommario').textContent='';

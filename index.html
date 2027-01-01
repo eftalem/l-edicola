@@ -204,7 +204,7 @@ article h3{font-size:20px;line-height:1.15}
 
 @keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
 
-/* Versione 8.0: edizione desktop professionale, stesso sito e stessi dati.
+/* Versione 8.1: edizione desktop professionale, stesso sito e stessi dati.
    Sotto i 900px resta l'app mobile; da tablet/PC diventa un giornale web
    a tutta larghezza con navigazione superiore, apertura editoriale,
    griglie per tema/sezione e pagina articolo da lettura lunga. */
@@ -287,15 +287,70 @@ article h3{font-size:20px;line-height:1.15}
  .list article{background:transparent}.partite{background:#1c1c1c}
  #screen-cerca .lead{background:#1c1c1c}
 }
+
+/* Versione 8.1: desktop denso stile Sky TG24, ticker continuo e rail. */
+.rail-desktop{display:none}
+@media (min-width:1024px){
+ .phone{padding-top:70px}
+ .toprule{padding:7px 0;color:var(--muted)}
+ .masthead{padding:12px 0 10px}
+ .masthead h1{font-size:64px;color:var(--ink)}
+ #versione-app{bottom:14px}#etichetta-edizione{bottom:14px}
+ .ultime-bar{margin:14px 0 20px;min-height:42px}
+ .ultime-track{overflow:hidden;padding:0;gap:0;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+ .ticker-run{display:flex;align-items:center;gap:26px;padding:8px 13px;white-space:nowrap;animation:scorriNotizie 55s linear infinite;will-change:transform}
+ .ultime-bar:hover .ticker-run{animation-play-state:paused}
+ .ticker-sep{color:var(--red);font-weight:900}
+ @keyframes scorriNotizie{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+ #screen-home.active{display:grid;grid-template-columns:minmax(0,1fr) 350px;column-gap:30px;align-items:start}
+ #screen-home .diretta-home{grid-column:1/-1}
+ #screen-home .lead{grid-column:1;grid-template-columns:minmax(0,1.35fr) minmax(290px,.8fr);column-gap:28px;padding-bottom:24px}
+ #screen-home .lead img{height:500px}
+ #screen-home .lead h2{font-size:50px;color:var(--ink)}
+ #screen-home .rule{grid-column:1/-1}
+ #screen-home .titolo-in-breve{grid-column:1/-1;margin-top:26px}
+ #screen-home #lista-home{grid-column:1/-1}
+ .rail-desktop{display:grid;gap:18px;grid-column:2;position:sticky;top:76px}
+ .rail-box{background:#fff;border:1px solid var(--soft);border-top:4px solid var(--ink);padding:18px}
+ .rail-box h3{font-family:Arial,sans-serif;font-size:13px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+ .rail-dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulsaLive 1.6s ease-in-out infinite}
+ .rail-item{display:grid;grid-template-columns:48px 1fr;gap:12px;width:100%;border:0;border-top:1px solid var(--soft);background:none;color:var(--ink);text-align:left;padding:12px 0;cursor:pointer}
+ .rail-item:first-child{border-top:0;padding-top:0}.rail-item:hover strong{color:var(--red)}
+ .rail-ora{font-family:Arial,sans-serif;font-size:13px;font-weight:900;color:var(--red)}
+ .rail-item small{display:block;font-family:Arial,sans-serif;font-size:9px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+ .rail-item strong{display:block;font-size:16px;line-height:1.22}
+ .rail-tema{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-top:1px solid var(--soft);background:none;color:var(--ink);font-family:Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:11px 0;cursor:pointer}
+ .rail-tema:first-child{border-top:0;padding-top:0}.rail-tema:hover{color:var(--red)}
+ .rail-tema b{background:var(--red);color:#fff;min-width:28px;padding:3px 7px;border-radius:999px;text-align:center}
+ .rail-stat{display:flex;align-items:baseline;gap:10px}.rail-stat b{font-size:44px;line-height:1;color:var(--red)}
+ .rail-stat span{font-family:Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+ .rail-righe{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0;font-family:Arial,sans-serif;font-size:11px;text-transform:uppercase;color:var(--muted)}
+ .rail-righe span{border-top:2px solid var(--soft);padding-top:8px}.rail-righe b{display:block;font-size:20px;color:var(--ink);margin-top:2px}
+ .rail-edizione p{font-family:Arial,sans-serif;font-size:12px;color:var(--muted);margin:0}
+ .tema-titolo{scroll-margin-top:76px}
+}
+@media (min-width:1024px) and (prefers-color-scheme:dark){
+ :root{--paper:#121212;--ink:#f2efe9;--muted:#aaa49a;--soft:#303030;--red:#ff4d5e}
+ .toprule,.masthead h1,#screen-home .lead h2,article h3,.rail-item,.rail-tema{color:var(--ink)}
+ .rail-box{background:#1b1b1b;border-color:#303030;border-top-color:#f2efe9}
+ .rail-righe b{color:#fff}
+ #screen-sport .partite{background:#1b1b1b}
+}
+@media (prefers-reduced-motion:reduce){.ticker-run{animation:none}}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 8.0</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 8.1</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 <div class="ultime-bar" id="ultime-bar" aria-label="Ultime notizie"><span class="ultime-label">Ultime notizie</span><div class="ultime-track" id="ultime-track"></div></div>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
 <div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" style="display:none"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">…</h2><p id="lead-text"></p><div class="byline" id="lead-ora"></div></div>
+<aside class="rail-desktop" aria-label="Ultime notizie e temi">
+ <section class="rail-box rail-live"><h3><span class="rail-dot"></span>Ultime notizie</h3><div id="rail-ultime"></div></section>
+ <section class="rail-box"><h3>I temi di oggi</h3><div id="rail-temi"></div></section>
+ <section class="rail-box rail-edizione"><h3>Edizione di oggi</h3><div id="rail-edizione"></div></section>
+</aside>
 <hr class="rule">
 <h2 class="titolo-in-breve">In breve</h2><div class="list" id="lista-home"></div>
 </section>
@@ -322,7 +377,7 @@ article h3{font-size:20px;line-height:1.15}
 <div id="art-testo" style="font-size:17px;line-height:1.65;color:#2b251b"></div>
 <p id="art-fonte" style="margin-top:20px;font-family:Arial,sans-serif;font-size:13px"></p>
 </section>
-<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 8.0</p></footer>
+<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 8.1</p></footer>
 </main>
 
 <nav>
@@ -1628,7 +1683,10 @@ function renderDati(dati){
  if(ultimeTrack){
   const visteUltime=new Set();const ultime=[];
   rows.forEach(r=>{const k=chiaveNotizia(r);if(r.sezione!=='home'&&!visteUltime.has(k)&&ultime.length<10){visteUltime.add(k);ultime.push(r)}});
-  ultimeTrack.innerHTML=ultime.map(r=>'<button class="ultime-item" onclick="apriArticolo('+rows.indexOf(r)+')"><b>'+esc(oraNotizia(r.data))+'</b>'+esc(r.titolo)+'</button>').join('');
+  const tickerHtml=ultime.map(r=>'<button class="ultime-item" onclick="apriArticolo('+rows.indexOf(r)+')"><b>'+esc(oraNotizia(r.data))+'</b>'+esc(r.titolo)+'</button>').join('<span class="ticker-sep">•</span>');
+  ultimeTrack.innerHTML='<div class="ticker-run">'+tickerHtml+'</div><div class="ticker-run" aria-hidden="true">'+tickerHtml+'</div>';
+  const railUltime=document.getElementById('rail-ultime');
+  if(railUltime)railUltime.innerHTML=ultime.slice(0,8).map(r=>'<button class="rail-item" onclick="apriArticolo('+rows.indexOf(r)+')"><span class="rail-ora">'+esc(oraNotizia(r.data))+'</span><span><small>'+esc(temaNotizia(r))+' · '+esc(r.tag||'')+'</small><strong>'+esc(r.titolo)+'</strong></span></button>').join('');
  }
  const leadSheet=rows.find(r=>r.sezione==='home');
  const lead=leadSheet||rows.find(r=>r.sezione==='news')||rows[0];
@@ -1649,11 +1707,20 @@ function renderDati(dati){
  });
  let posInBreve=0;
  const htmlInBreve=temiInBreve.filter(tema=>gruppiInBreve[tema].length).map(tema=>
-  '<div class="tema-titolo"><span>'+esc(tema)+'</span><span class="tema-conteggio">'+gruppiInBreve[tema].length+(gruppiInBreve[tema].length===1?' notizia':' notizie')+'</span></div>'
+  '<div class="tema-titolo" id="tema-'+esc(tema.toLowerCase())+'"><span>'+esc(tema)+'</span><span class="tema-conteggio">'+gruppiInBreve[tema].length+(gruppiInBreve[tema].length===1?' notizia':' notizie')+'</span></div>'
   +gruppiInBreve[tema].map(r=>articolo(r,rows.indexOf(r),posInBreve++)).join('')
  ).join('');
  const listaHome=document.getElementById('lista-home');
  if(listaHome)listaHome.innerHTML=htmlInBreve;
+ const railTemi=document.getElementById('rail-temi');
+ if(railTemi)railTemi.innerHTML=temiInBreve.map(tema=>'<button class="rail-tema" onclick="document.getElementById(\'tema-'+tema.toLowerCase()+'\')?.scrollIntoView({behavior:\'smooth\',block:\'start\'})"><span>'+esc(tema)+'</span><b>'+gruppiInBreve[tema].length+'</b></button>').join('');
+ const railEdizione=document.getElementById('rail-edizione');
+ if(railEdizione){
+  const conteggi={news:0,sport:0,roma:0};const visteEdizione=new Set();
+  rows.forEach(r=>{const k=chiaveNotizia(r);if(conteggi[r.sezione]!=null&&!visteEdizione.has(k)){visteEdizione.add(k);conteggi[r.sezione]++}});
+  const totale=conteggi.news+conteggi.sport+conteggi.roma;
+  railEdizione.innerHTML='<div class="rail-stat"><b>'+totale+'</b><span>notizie in edizione</span></div><div class="rail-righe"><span>Cronaca <b>'+conteggi.news+'</b></span><span>Sport <b>'+conteggi.sport+'</b></span><span>Roma <b>'+conteggi.roma+'</b></span></div><p>Ultimo aggiornamento notizie: <b>'+esc(rows.length?oraNotizia(rows[0].data):'—')+'</b></p>';
+ }
  const by={home:[],news:[],sport:[],cultura:[],roma:[],economia:[]};
  const visteSezione={news:new Set(),sport:new Set(),cultura:new Set(),roma:new Set(),economia:new Set()};
  rows.forEach(r=>{const sec=r.sezione==='hp'?'cultura':(r.sezione==='casa'?'economia':r.sezione);if(sec!=='home'&&by[sec]){const k=chiaveNotizia(r);if(!visteSezione[sec].has(k)){visteSezione[sec].add(k);by[sec].push(r)}}});

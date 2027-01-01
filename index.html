@@ -644,10 +644,26 @@ html[data-tema=dark] .top10-head h2{color:var(--ink)}
  html[data-tema=light] .rail-box{background:#fff}
  html[data-tema=light] #screen-home .lead p{color:#333}
 }
+/* Versione 11.6: ieri visibile fino alle 08:30 (Matteo 02/01/2027).
+   Oggi in alto, poi "Edizione di ieri" etichettata senza doppioni home;
+   sezioni oggi prima e ieri sotto divider. Dopo 08:30 solo oggi se pronta. */
+.ieri-home{margin-top:42px;border-top:6px solid var(--red);padding-top:8px}
+.ieri-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin:14px 0 0;padding-bottom:10px;border-bottom:3px solid var(--ink)}
+.ieri-head h2{font-size:30px;line-height:1.05;letter-spacing:-.03em;margin:0;color:var(--ink)}
+.ieri-head span{font-family:var(--ui);font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--red);white-space:nowrap}
+.ieri-nota{font:14px/1.45 Arial,sans-serif;color:var(--muted);margin:10px 0 2px}
+.divider-ieri{display:flex;align-items:center;gap:14px;margin:34px 0 18px;font-family:var(--ui);font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.divider-ieri::before,.divider-ieri::after{content:'';height:2px;background:var(--red);flex:1;opacity:.55}
+.badge-ieri{background:var(--red);color:#fff}
+@media(min-width:1024px){
+ #screen-home.active{grid-template-rows:auto auto auto auto auto auto auto auto 1fr}
+ #screen-home .ieri-home{grid-column:1;grid-row:8}
+ .rail-desktop{grid-row:2/9!important}
+}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite" aria-label="Aggiornamento"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="pull-bg" cx="18" cy="18" r="15"></circle><circle class="pull-ring" cx="18" cy="18" r="15"></circle></svg><span class="pull-check">✓</span><span id="pull-testo" class="sr-only">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><span class="top-actions"><button class="icon-btn" id="aggiorna-app" aria-label="Aggiorna app" title="Aggiorna app" onclick="aggiornaAppOra(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button><button class="icon-btn" aria-label="Cerca" onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button class="icon-btn" aria-label="Impostazioni" aria-haspopup="dialog" onclick="apriImpostazioni()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.24.72.86 1.3 1.58 1.51.62.18 1.3.05 1.81-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.39.51-.52 1.19-.34 1.81.21.72.79 1.34 1.51 1.58H21a2 2 0 1 1 0 4h-.09c-.72.24-1.3.86-1.51 1.58Z"/></svg></button></span></div>
-<div id="offline-banner" role="status" style="display:none">Sei offline · stai leggendo l’ultima edizione salvata</div><header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 11.5</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<div id="offline-banner" role="status" style="display:none">Sei offline · stai leggendo l’ultima edizione salvata</div><header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 11.6</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 <div class="ultime-bar" id="ultime-bar" aria-label="Ultime notizie"><span class="ultime-label">Ultime notizie</span><div class="ultime-track" id="ultime-track"></div></div>
 
 <section class="screen active" id="screen-home">
@@ -663,6 +679,7 @@ html[data-tema=dark] .top10-head h2{color:var(--ink)}
 <hr class="rule">
 <section class="speciali-home" id="speciali-home" aria-label="Temi caldi del momento"><div class="speciali-head"><h2>Temi caldi</h2><span></span></div><p class="spiega-home">Sono i filoni di cui si parla di più adesso. Non sono notizie in più: raccolgono quelle già presenti nell’edizione.</p><div class="speciali-lista" id="speciali-lista"></div></section>
 <h2 class="titolo-in-breve" id="titolo-categorie">Politica, cultura e altro</h2><p class="spiega-home" id="spiega-categorie">Apri solo la categoria che ti interessa. Dentro ogni categoria le notizie sono dalla più recente alla più vecchia.</p><div class="list" id="lista-home"></div>
+<section class="ieri-home" id="ieri-home" style="display:none" aria-label="Edizione di ieri"><div class="ieri-head"><h2>Edizione di ieri</h2><span id="ieri-fino">Fino alle 08:30</span></div><p class="ieri-nota">Le notizie di ieri restano visibili sotto quelle di oggi fino all’edizione del mattino.</p><div class="top10-lista" id="lista-ieri-top10"></div><div class="list" id="lista-ieri-home"></div></section>
 </section>
 
 <section class="screen" id="screen-news"><div class="kicker">Cronaca</div><div class="list" id="lista-news"></div></section>
@@ -707,9 +724,9 @@ html[data-tema=dark] .top10-head h2{color:var(--ink)}
  <button class="settings-row" onclick="chiudiImpostazioni();vai('salvati');renderSalvati()"><span><strong>Salvati</strong><small>Le notizie da leggere dopo</small></span><span aria-hidden="true">›</span></button>
  <div class="settings-block"><strong>Aspetto</strong><div class="segmented" role="group" aria-label="Aspetto"><button data-tema-btn="auto" onclick="impostaTema('auto')">Auto</button><button data-tema-btn="light" onclick="impostaTema('light')">Chiaro</button><button data-tema-btn="dark" onclick="impostaTema('dark')">Scuro</button></div></div>
  <div class="settings-block"><strong>Dimensione testo articolo</strong><div class="segmented"><button onclick="cambiaTesto(-1)">A−</button><button onclick="cambiaTesto(1)">A+</button></div></div>
- <p class="settings-version">L’Edicola · Versione 11.5</p>
+ <p class="settings-version">L’Edicola · Versione 11.6</p>
 </section>
-<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 11.5</p></footer>
+<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 11.6</p></footer>
 </main>
 
 <nav>
@@ -753,17 +770,18 @@ function renderClassifica(rows){
 }
 let articoli=[]; let ultimaSezione='home';
 function oraNotizia(d){if(!d)return '';const m=String(d).match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);if(m)return 'ore '+m[4];const m2=String(d).match(/(\d{2}:\d{2})/);return m2?'ore '+m2[1]:''}
+function dataEtichetta(r){const g=String((r&&r.data)||'').slice(0,10);const oggi=new Date();const oggiIso=isoGiornoEdizione(oggi);const ieriIso=isoGiornoEdizione(new Date(oggi.getTime()-86400000));const ora=oraNotizia(r&&r.data);if(g===ieriIso)return 'ieri'+(ora?' · '+ora:'');if(g&&g!==oggiIso){const p=g.split('-');return p[2]+'/'+p[1]+(ora?' · '+ora:'')}return ora}
 function chiaveNotizia(r){const fonte=String(r.fonte||'').trim().toLowerCase().replace(/\/+$/,'');if(fonte)return 'fonte:'+fonte;return 'titolo:'+String(r.titolo||'').trim().toLowerCase().replace(/\s+/g,' ')}
 function fotoLeggera(u,w){return u?'https://images.weserv.nl/?url='+encodeURIComponent(u)+'&w='+(w||700)+'&q=72&output=webp':''}
 function urlSicuro(u){return /^https:\/\//i.test(String(u||''))?String(u):''}
 function letti(){try{return new Set(JSON.parse(localStorage.getItem('edicolaLetti')||'[]'))}catch(e){return new Set()}}
 function salvati(){try{return JSON.parse(localStorage.getItem('edicolaSalvati')||'[]')}catch(e){return[]}}
-function articolo(r,i,pos){const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');const nuova=r.data&&r.data===window.__dataMax&&String(r.data).slice(0,10)===oggiIso;const foto=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');const letto=letti().has(chiaveNotizia(r));return '<article class="'+(letto?'gia-letta':'')+'" tabindex="0" role="button" aria-label="'+esc(r.titolo)+'" onclick="apriArticolo('+i+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();apriArticolo('+i+')}">'+(foto?'<img class="foto" referrerpolicy="no-referrer" loading="'+(pos===0?'eager':'lazy')+'" fetchpriority="'+(pos===0?'high':'low')+'" decoding="async" src="'+esc(fotoLeggera(foto,700))+'" srcset="'+esc(fotoLeggera(foto,400))+' 400w, '+esc(fotoLeggera(foto,700))+' 700w, '+esc(fotoLeggera(foto,1100))+' 1100w" sizes="(max-width:1023px) 100vw, 520px" data-orig="'+esc(foto)+'" alt="'+esc(r.titolo)+'" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.removeAttribute(\'srcset\');this.src=this.dataset.orig}else{this.remove()}">':'')+'<div class="tag">'+esc(r.tag||r.sezione)+(nuova?'<span class="badge">Nuova</span>':'')+(letto?'<span class="badge badge-letto">Letta</span>':'')+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p></article>'}
+function articolo(r,i,pos){const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');const nuova=r.data&&r.data===window.__dataMax&&String(r.data).slice(0,10)===oggiIso;const ieriIso=isoGiornoEdizione(new Date(oggi.getTime()-86400000));const diIeri=String(r.data||'').slice(0,10)===ieriIso;const foto=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');const letto=letti().has(chiaveNotizia(r));return '<article class="'+(letto?'gia-letta':'')+'" tabindex="0" role="button" aria-label="'+esc(r.titolo)+'" onclick="apriArticolo('+i+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();apriArticolo('+i+')}">'+(foto?'<img class="foto" referrerpolicy="no-referrer" loading="'+(pos===0?'eager':'lazy')+'" fetchpriority="'+(pos===0?'high':'low')+'" decoding="async" src="'+esc(fotoLeggera(foto,700))+'" srcset="'+esc(fotoLeggera(foto,400))+' 400w, '+esc(fotoLeggera(foto,700))+' 700w, '+esc(fotoLeggera(foto,1100))+' 1100w" sizes="(max-width:1023px) 100vw, 520px" data-orig="'+esc(foto)+'" alt="'+esc(r.titolo)+'" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.removeAttribute(\'srcset\');this.src=this.dataset.orig}else{this.remove()}">':'')+'<div class="tag">'+esc(r.tag||r.sezione)+(nuova?'<span class="badge">Nuova</span>':'')+(diIeri?'<span class="badge badge-ieri">Ieri</span>':'')+(letto?'<span class="badge badge-letto">Letta</span>':'')+'</div><h3>'+esc(r.titolo)+(dataEtichetta(r)?' <span class="ora">'+esc(dataEtichetta(r))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p></article>'}
 function apriArticolo(i){const r=articoli[i];if(!r)return;ultimaSezione=document.querySelector('.screen.active').id.replace('screen-','');window.__scrollSalvato=window.scrollY;window.__scrollPerSchermo[ultimaSezione]=window.scrollY;
  const _f=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');const _fi=document.getElementById('art-foto');_fi.dataset.orig=_f||'';_fi.style.display=_f?'block':'none';if(_f)_fi.src=fotoLeggera(_f);document.getElementById('art-tag').textContent=decodifica(r.tag||r.sezione);
  document.getElementById('art-titolo').textContent=decodifica(r.titolo);
  document.getElementById('art-sommario').textContent=(decodifica(r.approfondimento||'')===decodifica(r.testo))?'':decodifica(r.testo);
- document.getElementById('art-data').textContent=oraNotizia(r.data);
+ document.getElementById('art-data').textContent=dataEtichetta(r);
  document.getElementById('art-testo').innerHTML=esc(r.approfondimento||r.testo).split('. ').map(x=>'<p style="margin:0 0 14px">'+x+(x.endsWith('.')?'':'.')+'</p>').join('');
  document.getElementById('art-fonte').innerHTML=urlSicuro(r.fonte)?('<a href="'+esc(urlSicuro(r.fonte))+'" target="_blank" rel="noopener">Fonte originale ↗</a>'):'';
  window.__articoloCorrente=r;const setLetti=letti();setLetti.add(chiaveNotizia(r));localStorage.setItem('edicolaLetti',JSON.stringify([...setLetti].slice(-300)));
@@ -771,7 +789,7 @@ function apriArticolo(i){const r=articoli[i];if(!r)return;ultimaSezione=document
  document.getElementById('art-meta').textContent=Math.max(1,Math.round(parole/180))+' min di lettura · Foto: '+decodifica(r.tag||'testata');
  document.getElementById('art-sintesi').textContent=decodifica(r.testo||'');
  document.getElementById('btn-salva').textContent=salvati().some(x=>chiaveNotizia(x)===chiaveNotizia(r))?'Salvata ✓':'Salva';
- const correlate=articoli.filter(x=>chiaveNotizia(x)!==chiaveNotizia(r)&&((r.speciale&&x.speciale===r.speciale)||temaNotizia(x)===temaNotizia(r))).slice(0,3);
+ const correlate=articoli.filter(x=>chiaveNotizia(x)!==chiaveNotizia(r)&&String(x.data||'').slice(0,10)===String(r.data||'').slice(0,10)&&((r.speciale&&x.speciale===r.speciale)||temaNotizia(x)===temaNotizia(r))).slice(0,3);
  document.getElementById('art-correlati').innerHTML=correlate.map(x=>articolo(x,articoli.indexOf(x),9)).join('')||'<p class="rail-vuoto">Nessuna notizia collegata in questa edizione.</p>';
  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
  document.getElementById('screen-articolo').classList.add('active');
@@ -1985,14 +2003,12 @@ async function caricaFormazioni(k,panel){
 // giorno, finche' l'edizione di oggi non e' pronta, si continua a mostrare
 // l'edizione precedente presente nei dati (giorno piu' recente prima di oggi),
 // con la micro-etichetta "Edizione di ieri · aggiornamento in corso".
-// SOGLIA di switch a oggi (Matteo 28/12/2026: poche recenti battono ieri
-// piena ma vecchia): home di oggi + almeno 3 altre notizie di oggi
-// distinte, oppure almeno 5 notizie di oggi distinte. Nessuna copertura
-// sezioni richiesta: una sezione puo' partire vuota e riempirsi dopo.
-// Cosi' Prima pagina/In breve/sezioni non restano mai vuote allo switch.
-// Se non esiste un'edizione precedente, si mostra oggi comunque, anche con
-// una sola notizia: mai vuota se esiste almeno 1 notizia di oggi.
-// Dopo lo switch nessuna news vecchia viene mostrata. Le Partite di oggi
+// Matteo 02/01/2027: ieri resta visibile fino alle 08:30 Europe/Rome,
+// sotto le notizie di oggi ed etichettato. Vecchia soglia home+3/5 abolita:
+// alle 00:56 con 7 notizie oggi l'app sembrava quasi vuota. Dopo le 08:30
+// si mostra solo oggi se l'edizione del mattino e' pronta (home + Top 10
+// completa); se oggi e' incompleta/stallo, ieri resta etichettato finche'
+// pronta (never-empty prevale). Le Partite di oggi
 // sono SEMPRE quelle di oggi (renderPartite), anche durante la transizione.
 // Snapshot locale dell'ultima edizione ricevuta: all'apertura si mostra
 // subito quella (niente schermata vuota mentre il foglio risponde) e fa da
@@ -2009,7 +2025,7 @@ function salvaSnapshotEdizione(dati){
  // pronta, se siamo in transizione con la precedente, o se non c'e' altro.
  const scelta=scegliEdizione(dati.notizie,new Date());
  const haPrecedente=snapshotEdizione&&Array.isArray(snapshotEdizione.notizie)&&snapshotEdizione.notizie.some(r=>r.sezione!=='partite');
- if(!scelta.prontaOggi&&!scelta.transizione&&haPrecedente)return;
+ if(!scelta.mostraIeri&&!scelta.prontaOggi&&haPrecedente)return;
  snapshotEdizione={notizie:dati.notizie,classifica:dati.classifica||null};
  try{localStorage.setItem(CHIAVE_SNAPSHOT_EDIZIONE,JSON.stringify(snapshotEdizione))}catch(e){}
 }
@@ -2018,11 +2034,11 @@ function giornoRigaEdizione(r){const m=String((r&&r.data)||'').match(/^(\d{4}-\d
 function scegliEdizione(righe,adesso){
  adesso=adesso||new Date();
  const oggi=isoGiornoEdizione(adesso);
- const limite=adesso.getTime()+5*60*1000; // tolleranza orologi, come prima
+ const limite=adesso.getTime()+5*60*1000;
  const valide=(righe||[]).filter(r=>{
   if(!r||r.sezione==='partite')return false;
   const g=giornoRigaEdizione(r);
-  if(!g||g>oggi)return false; // mai news di domani
+  if(!g||g>oggi)return false;
   const t=Date.parse(String(r.data).replace(' ','T'));
   return isNaN(t)||t<=limite;
  });
@@ -2030,17 +2046,15 @@ function scegliEdizione(righe,adesso){
  const giorniPrima=[...new Set(valide.map(giornoRigaEdizione).filter(g=>g<oggi))].sort();
  const giornoPrima=giorniPrima.length?giorniPrima[giorniPrima.length-1]:null;
  const precedenti=giornoPrima?valide.filter(r=>giornoRigaEdizione(r)===giornoPrima):[];
- const altreOggi=diOggi.filter(r=>r.sezione!=='home');
- // Matteo 28/12/2026: poche notizie recenti di oggi battono l'edizione
- // di ieri piena ma vecchia; dal 01/01/2027 nessun tetto numerico.
- // vecchia. Switch appena oggi ha home + 3 altre notizie distinte (anche
- // se una sezione, es. Roma di notte, e' ancora vuota: si riempie dopo).
- const prontaOggi=(diOggi.some(r=>r.sezione==='home')&&new Set(altreOggi.map(chiaveNotizia)).size>=3)
-  ||new Set(diOggi.map(chiaveNotizia)).size>=5;
- if(prontaOggi)return{giorno:oggi,righe:diOggi,transizione:false,prontaOggi:true,oggi:oggi};
- if(precedenti.length)return{giorno:giornoPrima,righe:precedenti,transizione:true,prontaOggi:false,oggi:oggi};
- if(diOggi.length)return{giorno:oggi,righe:diOggi,transizione:false,prontaOggi:false,oggi:oggi};
- return{giorno:null,righe:[],transizione:false,prontaOggi:false,oggi:oggi};
+ const minuti=adesso.getHours()*60+adesso.getMinutes();
+ const prima830=minuti<510; // 08:30 Europe/Rome (ora locale dispositivo)
+ const prontaOggi=diOggi.some(r=>r.sezione==='home')&&new Set(diOggi.map(chiaveNotizia)).size>=10;
+ const mostraIeri=precedenti.length>0&&(prima830||!prontaOggi||diOggi.length===0);
+ const righeIeri=mostraIeri?precedenti:[];
+ const mostrate=diOggi.concat(righeIeri);
+ return{giorno:diOggi.length?oggi:giornoPrima,righe:mostrate,righeOggi:diOggi,righeIeri:righeIeri,
+  giornoIeri:mostraIeri?giornoPrima:null,mostraIeri:mostraIeri,prima830:prima830,
+  transizione:mostraIeri,prontaOggi:prontaOggi,oggi:oggi};
 }
 // Se i dati appena letti non hanno ancora un'edizione pronta ne' una
 // precedente (es. foglio letto mentre il controllo di mezzanotte sta
@@ -2049,7 +2063,8 @@ function scegliEdizione(righe,adesso){
 function completaConSnapshot(dati,adesso){
  if(!dati||!Array.isArray(dati.notizie))return dati;
  const scelta=scegliEdizione(dati.notizie,adesso);
- if(scelta.prontaOggi||scelta.transizione)return dati;
+ if(scelta.righeIeri&&scelta.righeIeri.length)return dati;
+ if(scelta.prontaOggi&&!scelta.prima830)return dati;
  if(!snapshotEdizione||!Array.isArray(snapshotEdizione.notizie))return dati;
  const oggi=isoGiornoEdizione(adesso);
  const viste=new Set(dati.notizie.map(r=>r.sezione+'|'+giornoRigaEdizione(r)+'|'+chiaveNotizia(r)));
@@ -2243,7 +2258,7 @@ function renderDati(dati){
  const giornoRenderPrima=window.__giornoEdizione||null;
  if(!dati)dati=snapshotEdizione||{notizie:fallbackNotizie,classifica:null};
  dati=completaConSnapshot(dati,adesso);
- const firmaDati=isoGiornoEdizione(adesso)+'|'+JSON.stringify(dati.notizie||[])+'|'+JSON.stringify(dati.classifica||null);
+ const firmaDati=isoGiornoEdizione(adesso)+'|'+((adesso.getHours()*60+adesso.getMinutes())<510?'pre830':'post830')+'|'+JSON.stringify(dati.notizie||[])+'|'+JSON.stringify(dati.classifica||null);
  if(window.__firmaDati===firmaDati&&articoli.length)return;
  window.__firmaDati=firmaDati;
  if(dati.notizie&&dati.notizie.length){datiFoglio=dati;salvaSnapshotEdizione(dati)}
@@ -2253,29 +2268,33 @@ function renderDati(dati){
  const _soloItaliano=r=>{const w=String((r.titolo||'')+' '+(r.testo||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z]+/).filter(Boolean);let fr=0,it=0;w.forEach(x=>{if(_fr.has(x))fr++;if(_it.has(x))it++});return !(fr>=3&&fr>it)};
  const candidate=(dati.notizie||[]).filter(r=>r.sezione!=='partite'&&_soloItaliano(r));
  const scelta=scegliEdizione(candidate,adesso);
- const rows=scelta.righe.slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
+ const ordinaRecenti=a=>a.slice().sort((x,y)=>String(y.data||'').localeCompare(String(x.data||'')));
+ const rowsOggi=ordinaRecenti(scelta.righeOggi||[]);
+ const rowsIeri=ordinaRecenti(scelta.righeIeri||[]);
+ const rowsPrincipali=rowsOggi.length?rowsOggi:rowsIeri;
+ const rows=rowsOggi.length?rowsOggi.concat(rowsIeri):rowsIeri;
  window.__giornoEdizione=scelta.giorno;
  window.__inTransizione=scelta.transizione;
  const etichetta=document.getElementById('etichetta-edizione');
  if(etichetta){
   if(scelta.transizione){
    const ieriIso=isoGiornoEdizione(new Date(adesso.getTime()-86400000));
-   etichetta.textContent=(scelta.giorno===ieriIso?'Edizione di ieri':'Edizione precedente')+' · aggiornamento in corso';
+   etichetta.textContent=rowsOggi.length?'Edizione di ieri sotto · fino alle 08:30':((scelta.giornoIeri===ieriIso?'Edizione di ieri':'Edizione precedente')+' · aggiornamento in corso');
    etichetta.style.display='block';
   }else etichetta.style.display='none';
  }
  const campoCerca=document.getElementById('campo-cerca');
- if(campoCerca)campoCerca.placeholder=scelta.transizione?'Cerca nelle notizie':'Cerca nelle notizie di oggi';
- articoli=rows; window.__dataMax=rows.length?rows[0].data:null;
- const leadSheet=rows.find(r=>r.sezione==='home');
- const lead=leadSheet||rows.find(r=>r.sezione==='news')||rows[0];
+ if(campoCerca)campoCerca.placeholder=(scelta.mostraIeri&&rowsOggi.length)?'Cerca nelle notizie di oggi e ieri':(scelta.mostraIeri?'Cerca nelle notizie':'Cerca nelle notizie di oggi');
+ articoli=rows; window.__dataMax=rowsOggi.length?rowsOggi[0].data:null; window.__mostraIeri=!!scelta.mostraIeri;
+ const leadSheet=rowsPrincipali.find(r=>r.sezione==='home');
+ const lead=leadSheet||rowsPrincipali.find(r=>r.sezione==='news')||rowsPrincipali[0];
  const chiaveLead=lead?chiaveNotizia(lead):null;
  // Versione 11.5: Top 10 (priorita 1-10, fallback lead+recenti distinte),
  // poi Politica/Cultura/Altro SENZA ripetere la Top 10. Nessun doppione
  // visibile in home: anche ticker/rail desktop pescano solo storie non
  // gia' mostrate nella colonna principale.
- const distinte=storieDistinte(rows);
- const top10=costruisciTop10(rows,chiaveLead);
+ const distinte=storieDistinte(rowsPrincipali);
+ const top10=costruisciTop10(rowsPrincipali,chiaveLead);
  const chiaviTop10=new Set(top10.map(v=>v.entry.chiave));
  const chiaveTop1=top10.length?top10[0].entry.chiave:chiaveLead;
  window.__top10=top10.map(v=>({rank:v.rank,chiave:v.entry.chiave,priorita:v.priorita}));
@@ -2283,7 +2302,7 @@ function renderDati(dati){
  const top10Titolo=document.getElementById('top10-titolo');
  const listaTop10=document.getElementById('lista-top10');
  if(top10Head)top10Head.style.display=top10.length?'flex':'none';
- if(top10Titolo)top10Titolo.textContent=top10.length===1?'La notizia più importante':('Le '+top10.length+' notizie più importanti');
+ if(top10Titolo)top10Titolo.textContent=top10.length===1?'La notizia più importante':('Le '+top10.length+' notizie più importanti'+(rowsOggi.length?' di oggi':' di ieri'));
  if(listaTop10){
   listaTop10.innerHTML=top10.slice(1).map(v=>articoloTop10(v,rows.indexOf(v.entry.riga))).join('');
   listaTop10.style.display=top10.length>1?'grid':'none';
@@ -2322,7 +2341,7 @@ function renderDati(dati){
   const railLiveBox=document.getElementById('rail-live-box');
   if(railLiveBox)railLiveBox.style.display=ultime.length?'block':'none';
  }
- specialiCorrenti=creaSpeciali(rows,chiaveTop1);
+ specialiCorrenti=creaSpeciali(rowsPrincipali,chiaveTop1);
  const specialiLista=document.getElementById('speciali-lista');
  const specialiHome=document.getElementById('speciali-home');
  if(specialiHome)specialiHome.style.display=specialiCorrenti.length?'block':'none';
@@ -2334,31 +2353,56 @@ function renderDati(dati){
  const railEdizione=document.getElementById('rail-edizione');
  if(railEdizione){
   const conteggi={news:0,sport:0,roma:0};const visteEdizione=new Set();
-  rows.forEach(r=>{const k=chiaveNotizia(r);if(conteggi[r.sezione]!=null&&!visteEdizione.has(k)){visteEdizione.add(k);conteggi[r.sezione]++}});
+  rowsPrincipali.forEach(r=>{const k=chiaveNotizia(r);if(conteggi[r.sezione]!=null&&!visteEdizione.has(k)){visteEdizione.add(k);conteggi[r.sezione]++}});
   const totale=conteggi.news+conteggi.sport+conteggi.roma;
-  railEdizione.innerHTML='<div class="rail-stat"><b>'+totale+'</b><span>notizie in edizione</span></div><div class="rail-righe"><span>Cronaca <b>'+conteggi.news+'</b></span><span>Sport <b>'+conteggi.sport+'</b></span><span>Roma <b>'+conteggi.roma+'</b></span></div><p>Ultimo aggiornamento notizie: <b>'+esc(rows.length?oraNotizia(rows[0].data):'—')+'</b></p>';
+  railEdizione.innerHTML='<div class="rail-stat"><b>'+totale+'</b><span>notizie '+(rowsOggi.length?'di oggi':'di ieri')+'</span></div><div class="rail-righe"><span>Cronaca <b>'+conteggi.news+'</b></span><span>Sport <b>'+conteggi.sport+'</b></span><span>Roma <b>'+conteggi.roma+'</b></span></div><p>Ultimo aggiornamento notizie: <b>'+esc(rowsPrincipali.length?oraNotizia(rowsPrincipali[0].data):'—')+'</b></p>';
  }
- const by={home:[],news:[],sport:[],cultura:[],roma:[],economia:[]};
- const visteSezione={news:new Set(),sport:new Set(),cultura:new Set(),roma:new Set(),economia:new Set()};
- // Cronaca/Sport/Roma complete: anche le storie in Top 10 (lead inclusa)
- // restano nella loro sezione; l'esclusione vale solo per le categorie
- // Politica/Cultura/Altro in home. Dedupe solo dentro la stessa sezione.
- rows.forEach(r=>{const sec=r.sezione==='hp'?'cultura':(r.sezione==='casa'?'economia':r.sezione);if(sec!=='home'&&by[sec]){const k=chiaveNotizia(r);if(sec==='news'&&temaNotizia(r)!=='Cronaca')return;if(!visteSezione[sec].has(k)){visteSezione[sec].add(k);by[sec].push(r)}}});
- // Storia presente solo come riga home (copia di sezione mancante): entra
- // comunque nella sua sezione per tema, cosi' Cronaca/Sport/Roma sono
- // complete anche in quel caso.
- const sezionePerTema={Cronaca:'news',Sport:'sport','Città':'roma'};
- distinte.forEach(voce=>{
-  const sec=sezionePerTema[voce.tema];
-  if(!sec||visteSezione[sec].has(voce.chiave))return;
-  if(voce.righe.some(r=>r.sezione!=='home'))return;
-  visteSezione[sec].add(voce.chiave);by[sec].push(voce.riga);
+ const costruisciSezioni=(righeSezione,distinteSezione)=>{
+  const by={home:[],news:[],sport:[],cultura:[],roma:[],economia:[]};
+  const visteSezione={news:new Set(),sport:new Set(),cultura:new Set(),roma:new Set(),economia:new Set()};
+  righeSezione.forEach(r=>{const sec=r.sezione==='hp'?'cultura':(r.sezione==='casa'?'economia':r.sezione);if(sec!=='home'&&by[sec]){const k=chiaveNotizia(r);if(sec==='news'&&temaNotizia(r)!=='Cronaca')return;if(!visteSezione[sec].has(k)){visteSezione[sec].add(k);by[sec].push(r)}}});
+  const sezionePerTema={Cronaca:'news',Sport:'sport','Città':'roma'};
+  distinteSezione.forEach(voce=>{
+   const sec=sezionePerTema[voce.tema];
+   if(!sec||visteSezione[sec].has(voce.chiave))return;
+   if(voce.righe.some(r=>r.sezione!=='home'))return;
+   visteSezione[sec].add(voce.chiave);by[sec].push(voce.riga);
+  });
+  ['news','sport','roma'].forEach(sec=>by[sec].sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))));
+  return by;
+ };
+ const by=costruisciSezioni(rowsPrincipali,distinte);
+ const byIeri=(rowsOggi.length&&rowsIeri.length)?costruisciSezioni(rowsIeri,storieDistinte(rowsIeri)):null;
+ ['news','sport','roma'].forEach(sec=>{
+  const el=document.getElementById('lista-'+sec);if(!el)return;
+  let html=by[sec].map((r,pos)=>articolo(r,rows.indexOf(r),pos)).join('');
+  if(byIeri&&byIeri[sec].length)html+='<div class="divider-ieri" role="separator">Edizione di ieri</div>'+byIeri[sec].map((r,pos)=>articolo(r,rows.indexOf(r),pos+1)).join('');
+  el.innerHTML=html;
  });
- ['news','sport','roma'].forEach(sec=>by[sec].sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))));
- Object.keys(by).forEach(sec=>{if(sec==='home')return;const el=document.getElementById('lista-'+sec);if(el)el.innerHTML=by[sec].map((r,pos)=>articolo(r,rows.indexOf(r),pos)).join('')});
+ // Edizione di ieri in Prima pagina: Top 10 di ieri numerata, poi categorie
+ // Politica/Cultura/Altro di ieri senza ripetere la sua Top 10.
+ const ieriHome=document.getElementById('ieri-home');
+ if(ieriHome){
+  if(rowsOggi.length&&rowsIeri.length){
+   ieriHome.style.display='block';
+   const leadIeri=rowsIeri.find(r=>r.sezione==='home')||rowsIeri[0];
+   const topIeri=costruisciTop10(rowsIeri,leadIeri?chiaveNotizia(leadIeri):null);
+   const chiaviTopIeri=new Set(topIeri.map(v=>v.entry.chiave));
+   const listaIeriTop=document.getElementById('lista-ieri-top10');
+   if(listaIeriTop)listaIeriTop.innerHTML=topIeri.map(v=>articoloTop10(v,rows.indexOf(v.entry.riga))).join('');
+   const gruppiIeri={};temiInBreve.forEach(tema=>gruppiIeri[tema]=[]);
+   storieDistinte(rowsIeri).forEach(voce=>{if(!chiaviTopIeri.has(voce.chiave)&&gruppiIeri[voce.tema])gruppiIeri[voce.tema].push(voce)});
+   let posIeri=0;
+   const listaIeriHome=document.getElementById('lista-ieri-home');
+   if(listaIeriHome)listaIeriHome.innerHTML=temiInBreve.filter(tema=>gruppiIeri[tema].length).map(tema=>
+    '<details class="categoria-home" open><summary><span>'+esc(tema)+' · ieri</span><span class="tema-conteggio">'+gruppiIeri[tema].length+(gruppiIeri[tema].length===1?' notizia':' notizie')+'</span></summary><div class="categoria-notizie">'
+    +gruppiIeri[tema].map(voce=>articolo(Object.assign({},voce.riga,{immagine:voce.foto,tema:voce.tema}),rows.indexOf(voce.riga),posIeri++)).join('')
+    +'</div></details>').join('');
+  }else ieriHome.style.display='none';
+ }
  const voceTop1=top10.length?top10[0].entry:null;
  const leadBox=document.getElementById('lead-box');
- if(voceTop1){const leadTop=voceTop1.riga;window.__leadIndex=rows.indexOf(leadTop);document.getElementById('lead-title').textContent=decodifica(leadTop.titolo);document.getElementById('lead-text').textContent=decodifica(leadTop.testo);const _lf=voceTop1.foto;const _lfi=document.getElementById('lead-foto');_lfi.dataset.orig=_lf||'';_lfi.style.display=_lf?'block':'none';if(_lf)_lfi.src=fotoLeggera(_lf);if(leadBox)leadBox.classList.toggle('senza-foto',!_lf);document.getElementById('lead-kicker').textContent=decodifica(voceTop1.tema+' · '+(leadTop.tag||'Prima pagina'));document.getElementById('lead-ora').textContent=oraNotizia(leadTop.data);}
+ if(voceTop1){const leadTop=voceTop1.riga;window.__leadIndex=rows.indexOf(leadTop);document.getElementById('lead-title').textContent=decodifica(leadTop.titolo);document.getElementById('lead-text').textContent=decodifica(leadTop.testo);const _lf=voceTop1.foto;const _lfi=document.getElementById('lead-foto');_lfi.dataset.orig=_lf||'';_lfi.style.display=_lf?'block':'none';if(_lf)_lfi.src=fotoLeggera(_lf);if(leadBox)leadBox.classList.toggle('senza-foto',!_lf);document.getElementById('lead-kicker').textContent=decodifica(voceTop1.tema+' · '+(leadTop.tag||'Prima pagina'));document.getElementById('lead-ora').textContent=dataEtichetta(leadTop);}
  else{window.__leadIndex=null;document.getElementById('lead-title').textContent='…';document.getElementById('lead-text').textContent='';document.getElementById('lead-ora').textContent='';document.getElementById('lead-foto').style.display='none';if(leadBox)leadBox.classList.add('senza-foto');}
  renderClassifica(dati.classifica);
  // Cerca coerente con l'edizione mostrata: allo switch i risultati locali di

@@ -1,4 +1,4 @@
-const CACHE='edicola-v95';const PHOTOS='edicola-foto-v1';const ASSETS=['./','index.html','config.js','manifest.webmanifest','icona-edicola.png'];
+const CACHE='edicola-v96';const PHOTOS='edicola-foto-v1';const ASSETS=['./','index.html','config.js','manifest.webmanifest','icona-edicola.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&k!==PHOTOS).map(k=>caches.delete(k)))),self.registration.pushManager.getSubscription().then(sub=>sub?sub.unsubscribe():null).catch(()=>null)]).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const url=new URL(e.request.url);if(e.request.method!=='GET')return;

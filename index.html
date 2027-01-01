@@ -61,6 +61,7 @@ body{background:#ece7dd}.phone{background:var(--paper);box-shadow:0 0 40px rgba(
 .list{display:grid;gap:14px;margin-top:14px}
 .list article{background:#fff;border:0;border-radius:18px;padding:16px;box-shadow:0 4px 18px rgba(20,20,20,.06);overflow:hidden}
 .list article:first-child{padding-top:16px}
+.tema-titolo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:24px 2px 0;padding-bottom:7px;border-bottom:2px solid var(--ink);font-family:Arial,sans-serif;font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}.tema-titolo:first-child{margin-top:8px}.tema-conteggio{color:var(--muted);font-size:11px;letter-spacing:.08em}
 .foto{width:calc(100% + 32px);margin:-16px -16px 12px;height:170px;object-fit:cover;display:block;background:#ddd}
 article h3{font-size:20px;line-height:1.15}
 .tag{color:var(--red)}nav{background:rgba(255,255,255,.94);border-top:1px solid var(--soft)}
@@ -205,7 +206,7 @@ article h3{font-size:20px;line-height:1.15}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite"><span class="freccia">↓</span><span id="pull-testo">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><button onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)" style="border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--red);font-weight:800;padding:0;margin-right:14px">⌕ Cerca</button></div>
-<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.6</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 7.7</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
@@ -274,7 +275,7 @@ let articoli=[]; let ultimaSezione='home';
 function oraNotizia(d){if(!d)return '';const m=String(d).match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);if(m)return 'ore '+m[4];const m2=String(d).match(/(\d{2}:\d{2})/);return m2?'ore '+m2[1]:''}
 function chiaveNotizia(r){const fonte=String(r.fonte||'').trim().toLowerCase().replace(/\/+$/,'');if(fonte)return 'fonte:'+fonte;return 'titolo:'+String(r.titolo||'').trim().toLowerCase().replace(/\s+/g,' ')}
 function fotoLeggera(u){return u?'https://images.weserv.nl/?url='+encodeURIComponent(u)+'&w=700&q=70&output=jpg':''}
-function articolo(r,i){const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');const nuova=r.data&&r.data===window.__dataMax&&String(r.data).slice(0,10)===oggiIso;const foto=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');return '<article onclick="apriArticolo('+i+')">'+(foto?'<img class="foto" loading="eager" decoding="async" src="'+esc(fotoLeggera(foto))+'" data-orig="'+esc(foto)+'" alt="" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{this.remove()}">':'')+'<div class="tag">'+esc(r.tag||r.sezione)+(nuova?'<span class="badge">Nuova</span>':'')+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p></article>'}
+function articolo(r,i,pos){const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');const nuova=r.data&&r.data===window.__dataMax&&String(r.data).slice(0,10)===oggiIso;const foto=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');return '<article onclick="apriArticolo('+i+')">'+(foto?'<img class="foto" loading="'+(pos<12?'eager':'lazy')+'" decoding="async" src="'+esc(fotoLeggera(foto))+'" data-orig="'+esc(foto)+'" alt="" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{this.remove()}">':'')+'<div class="tag">'+esc(r.tag||r.sezione)+(nuova?'<span class="badge">Nuova</span>':'')+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p></article>'}
 function apriArticolo(i){const r=articoli[i];if(!r)return;ultimaSezione=document.querySelector('.screen.active').id.replace('screen-','');window.__scrollSalvato=window.scrollY;
  const _f=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');const _fi=document.getElementById('art-foto');_fi.style.display=_f?'block':'none';if(_f)_fi.src=fotoLeggera(_f);document.getElementById('art-tag').textContent=decodifica(r.tag||r.sezione);
  document.getElementById('art-titolo').textContent=decodifica(r.titolo);
@@ -1462,8 +1463,8 @@ function scegliEdizione(righe,adesso){
  const giornoPrima=giorniPrima.length?giorniPrima[giorniPrima.length-1]:null;
  const precedenti=giornoPrima?valide.filter(r=>giornoRigaEdizione(r)===giornoPrima):[];
  const altreOggi=diOggi.filter(r=>r.sezione!=='home');
- // Matteo 28/12/2026 00:57: 10 notizie se ci sono, se ce ne sono di meno
- // mostrare quelle poche recenti invece dell'edizione di ieri piena ma
+ // Matteo 28/12/2026: poche notizie recenti di oggi battono l'edizione
+ // di ieri piena ma vecchia; dal 01/01/2027 nessun tetto numerico.
  // vecchia. Switch appena oggi ha home + 3 altre notizie distinte (anche
  // se una sezione, es. Roma di notte, e' ancora vuota: si riempie dopo).
  const prontaOggi=(diOggi.some(r=>r.sezione==='home')&&new Set(altreOggi.map(chiaveNotizia)).size>=3)
@@ -1493,6 +1494,20 @@ function completaConSnapshot(dati,adesso){
         classifica:(dati.classifica&&dati.classifica.length)?dati.classifica:snapshotEdizione.classifica};
 }
 
+function temaNotizia(r){
+ const validi=['Politica','Cronaca','Città','Sport','Cultura','Altro'];
+ const dichiarato=String((r&&r.tema)||'').trim();
+ if(validi.indexOf(dichiarato)>=0)return dichiarato;
+ if(r.sezione==='sport')return 'Sport';
+ if(r.sezione==='roma')return 'Città';
+ if(r.sezione==='cultura'||r.sezione==='hp')return 'Cultura';
+ if(r.sezione==='economia'||r.sezione==='casa')return 'Altro';
+ const t=String((r.titolo||'')+' '+(r.testo||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ if(/\b(cinema|film|musica|cantante|cantautore|attore|attrice|teatro|libro|romanzo|serie tv|masterchef|concerto|festival|regista|los lobos|la bamba)\b/.test(t))return 'Cultura';
+ if(/\b(mattarella|meloni|governo|parlamento|ministro|ministra|presidente della repubblica|premier|schlein|salvini|tajani|crosetto|elezioni|partito|coalizione|ucraina|russia|kiev|putin|zelensky|gaza|israele|hamas|cuba|castro|iran|trump|onu|nato|unione europea|commissione europea|dazi|guerra|tregua|raid|bombardament|missil|nucleare|papa|vaticano)\b/.test(t))return 'Politica';
+ if(/\b(morto|morta|ucciso|uccisa|omicidio|femminicidio|feriti|ferita|incendio|esplosione|incidente|spara|spari|accoltellat|rapina|furto|arresto|arrestat|polizia|carabinieri|vigili del fuoco|terremoto|alluvione|naufragio|migranti|botti|petardi|ustionat|monossido|seggiovia|rave|sgombero|strage)\b/.test(t))return 'Cronaca';
+ return 'Altro';
+}
 function renderDati(dati){
  const adesso=new Date();
  const scrollPrima=window.scrollY;
@@ -1524,27 +1539,31 @@ function renderDati(dati){
  const leadSheet=rows.find(r=>r.sezione==='home');
  const lead=leadSheet||rows.find(r=>r.sezione==='news')||rows[0];
  const chiaveLead=lead?chiaveNotizia(lead):null;
- // In breve: 10 notizie bilanciate tra Cronaca, Sport e Roma, alternate
- // sezione per sezione (mai una sezione sola in Prima pagina solo perche'
- // in quel momento e' la piu' fresca). Mai la lead, mai duplicati; se una
- // sezione e' vuota, le altre riempiono i posti liberi.
+ // In breve: tutte le notizie rilevanti distinte dell'edizione, senza
+ // tetto numerico (Matteo 01/01/2027), divise per tema in Prima pagina:
+ // Politica, Cronaca, Citta', Sport, Cultura, Altro. Mai la lead, mai
+ // duplicati; dentro ogni tema, dalla piu' recente alla piu' vecchia.
  const visteInBreve=new Set(chiaveLead?[chiaveLead]:[]);
- const codeInBreve={news:[],sport:[],roma:[]};
- rows.forEach(r=>{const k=chiaveNotizia(r);if(codeInBreve[r.sezione]&&!visteInBreve.has(k)){visteInBreve.add(k);codeInBreve[r.sezione].push(r)}});
- const inBreve=[];
- while(inBreve.length<10){
-  let aggiunta=false;
-  for(const sec of ['news','sport','roma']){
-   if(inBreve.length>=10)break;
-   const prossima=codeInBreve[sec].shift();
-   if(prossima){inBreve.push(prossima);aggiunta=true}
-  }
-  if(!aggiunta)break;
- }
- const by={home:inBreve,news:[],sport:[],cultura:[],roma:[],economia:[]};
+ const temiInBreve=['Politica','Cronaca','Città','Sport','Cultura','Altro'];
+ const gruppiInBreve={};temiInBreve.forEach(tema=>gruppiInBreve[tema]=[]);
+ rows.forEach(r=>{
+  if(!['news','sport','roma','cultura','economia','hp','casa'].includes(r.sezione))return;
+  const k=chiaveNotizia(r);
+  if(visteInBreve.has(k))return;
+  visteInBreve.add(k);
+  gruppiInBreve[temaNotizia(r)].push(r);
+ });
+ let posInBreve=0;
+ const htmlInBreve=temiInBreve.filter(tema=>gruppiInBreve[tema].length).map(tema=>
+  '<div class="tema-titolo"><span>'+esc(tema)+'</span><span class="tema-conteggio">'+gruppiInBreve[tema].length+(gruppiInBreve[tema].length===1?' notizia':' notizie')+'</span></div>'
+  +gruppiInBreve[tema].map(r=>articolo(r,rows.indexOf(r),posInBreve++)).join('')
+ ).join('');
+ const listaHome=document.getElementById('lista-home');
+ if(listaHome)listaHome.innerHTML=htmlInBreve;
+ const by={home:[],news:[],sport:[],cultura:[],roma:[],economia:[]};
  const visteSezione={news:new Set(),sport:new Set(),cultura:new Set(),roma:new Set(),economia:new Set()};
  rows.forEach(r=>{const sec=r.sezione==='hp'?'cultura':(r.sezione==='casa'?'economia':r.sezione);if(sec!=='home'&&by[sec]){const k=chiaveNotizia(r);if(!visteSezione[sec].has(k)){visteSezione[sec].add(k);by[sec].push(r)}}});
- Object.keys(by).forEach(sec=>{const el=document.getElementById('lista-'+sec);if(el)el.innerHTML=by[sec].slice(0,sec==='home'?10:10).map(r=>articolo(r,rows.indexOf(r))).join('')});
+ Object.keys(by).forEach(sec=>{if(sec==='home')return;const el=document.getElementById('lista-'+sec);if(el)el.innerHTML=by[sec].map((r,pos)=>articolo(r,rows.indexOf(r),pos)).join('')});
  if(lead){window.__leadIndex=rows.indexOf(lead);document.getElementById('lead-title').textContent=decodifica(lead.titolo);document.getElementById('lead-text').textContent=decodifica(lead.testo);const _lf=lead.immagine||(String(lead.icona||'').indexOf('http')===0?lead.icona:'');const _lfi=document.getElementById('lead-foto');_lfi.style.display=_lf?'block':'none';if(_lf)_lfi.src=fotoLeggera(_lf);document.getElementById('lead-kicker').textContent=decodifica(lead.tag||'Prima pagina');document.getElementById('lead-ora').textContent=oraNotizia(lead.data);}
  else{window.__leadIndex=null;document.getElementById('lead-title').textContent='…';document.getElementById('lead-text').textContent='';document.getElementById('lead-ora').textContent='';document.getElementById('lead-foto').style.display='none';}
  renderClassifica(dati.classifica);

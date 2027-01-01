@@ -204,7 +204,7 @@ article h3{font-size:20px;line-height:1.15}
 
 @keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
 
-/* Versione 9.3: edizione desktop professionale, stesso sito e stessi dati.
+/* Versione 9.4: edizione desktop professionale, stesso sito e stessi dati.
    Sotto i 900px resta l'app mobile; da tablet/PC diventa un giornale web
    a tutta larghezza con navigazione superiore, apertura editoriale,
    griglie per tema/sezione e pagina articolo da lettura lunga. */
@@ -288,7 +288,7 @@ article h3{font-size:20px;line-height:1.15}
  #screen-cerca .lead{background:#1c1c1c}
 }
 
-/* Versione 9.3: desktop denso stile Sky TG24, ticker continuo e rail. */
+/* Versione 9.4: desktop denso stile Sky TG24, ticker continuo e rail. */
 .rail-desktop{display:none}
 @media (min-width:1024px){
  .phone{padding-top:70px}
@@ -338,7 +338,7 @@ article h3{font-size:20px;line-height:1.15}
 }
 @media (prefers-reduced-motion:reduce){.ticker-run{animation:none}}
 
-/* Versione 9.3: niente vuoto sotto la lead; In breve sale nella colonna
+/* Versione 9.4: niente vuoto sotto la lead; In breve sale nella colonna
    principale mentre la rail continua a destra. Ticker molto piu' lento. */
 @media (min-width:1024px){
  .ticker-run{animation-duration:120s}
@@ -353,7 +353,7 @@ article h3{font-size:20px;line-height:1.15}
  #screen-home #lista-home{grid-column:1;grid-row:4;grid-template-columns:repeat(2,minmax(0,1fr));align-self:start}
 }
 
-/* Versione 9.3: categorie speciali dinamiche sui temi del momento. */
+/* Versione 9.4: categorie speciali dinamiche sui temi del momento. */
 .speciali-home{margin:24px 0 4px}
 .speciali-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:10px}
 .speciali-head h2{font-size:28px;letter-spacing:-.03em;margin:0}
@@ -382,7 +382,7 @@ article h3{font-size:20px;line-height:1.15}
  .back-speciale{margin-top:6px}
 }
 
-/* Versione 9.3: scorrimento piu' fluido.
+/* Versione 9.4: scorrimento piu' fluido.
    Le card fuori schermo non vengono disegnate finche' non servono;
    niente blur costoso sulla barra mobile; foto con spazio gia' riservato. */
 html{-webkit-text-size-adjust:100%}
@@ -400,11 +400,11 @@ body{overscroll-behavior-y:none}
 .ultime-bar.ticker-fermo .ticker-run{animation-play-state:paused}
 @media (min-width:1024px){nav{backdrop-filter:none;-webkit-backdrop-filter:none}}
 
-/* Versione 9.3: Indietro sempre visibile nella pagina speciale. */
+/* Versione 9.4: Indietro sempre visibile nella pagina speciale. */
 .back-speciale{position:sticky;top:calc(10px + var(--safe-top));z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.28)}
 @media (min-width:1024px){.back-speciale{top:72px}}
 
-/* Versione 9.3: prodotto premium, efficienza e accessibilita'. */
+/* Versione 9.4: prodotto premium, efficienza e accessibilita'. */
 :root{--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--serif:Charter,Georgia,"Times New Roman",serif}
 body{font-family:var(--serif)}button,input{font-family:var(--ui)}
 .top-tools{display:flex;gap:14px}.top-tools button{border:0;background:none;color:var(--red);font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:0;cursor:pointer}
@@ -422,7 +422,7 @@ html[data-tema=dark]{--paper:#121212;--ink:#f2efe9;--muted:#aaa49a;--soft:#30303
 html[data-tema=light]{--paper:#f7f2e7;--ink:#17130c;--muted:#6f675a;--soft:#ddd3c2;--red:#c8102e}html[data-tema=light] body{background:#ece7dd}html[data-tema=light] .phone{background:var(--paper)}html[data-tema=light] .lead,html[data-tema=light] .list article{background:#fff}html[data-tema=light] #art-testo{color:#2b251b!important}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
-/* Versione 9.3: barra superiore pulita, impostazioni e pull-to-refresh essenziale. */
+/* Versione 9.4: barra superiore pulita, impostazioni e pull-to-refresh essenziale. */
 .toprule{align-items:center;min-height:44px;padding:4px 0}
 .top-actions{display:flex;align-items:center;gap:4px;margin-left:auto}
 .icon-btn{width:44px;height:44px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:28px;line-height:1}
@@ -450,7 +450,7 @@ body.settings-open #settings-sheet{transform:translateY(0)}
 .settings-version{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 0}
 @media (min-width:1024px){#settings-sheet{left:auto;right:28px;bottom:28px;width:390px;border-radius:24px}.settings-grab{display:none}.toprule{min-height:52px}}
 
-/* Versione 9.3: testo articolo regolabile anche su PC, titolo mai sotto la barra. */
+/* Versione 9.4: testo articolo regolabile anche su PC, titolo mai sotto la barra. */
 #screen-articolo{padding-top:18px}
 #screen-articolo .lead h2{margin-top:14px}
 #art-testo{font-size:var(--art-size,20px)}
@@ -458,7 +458,7 @@ body.settings-open #settings-sheet{transform:translateY(0)}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite" aria-label="Aggiornamento"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="pull-bg" cx="18" cy="18" r="15"></circle><circle class="pull-ring" cx="18" cy="18" r="15"></circle></svg><span class="pull-check">✓</span><span id="pull-testo" class="sr-only">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><span class="top-actions"><button class="icon-btn" aria-label="Cerca" onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button class="icon-btn" aria-label="Impostazioni" aria-haspopup="dialog" onclick="apriImpostazioni()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.24.72.86 1.3 1.58 1.51.62.18 1.3.05 1.81-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.39.51-.52 1.19-.34 1.81.21.72.79 1.34 1.51 1.58H21a2 2 0 1 1 0 4h-.09c-.72.24-1.3.86-1.51 1.58Z"/></svg></button></span></div>
-<div id="offline-banner" role="status" style="display:none">Sei offline · stai leggendo l’ultima edizione salvata</div><header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 9.3</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<div id="offline-banner" role="status" style="display:none">Sei offline · stai leggendo l’ultima edizione salvata</div><header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 9.4</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 <div class="ultime-bar" id="ultime-bar" aria-label="Ultime notizie"><span class="ultime-label">Ultime notizie</span><div class="ultime-track" id="ultime-track"></div></div>
 
 <section class="screen active" id="screen-home">
@@ -489,12 +489,12 @@ body.settings-open #settings-sheet{transform:translateY(0)}
 <section class="screen" id="screen-roma"><div class="kicker">Roma</div><div class="list" id="lista-roma"></div></section>
 
 <section class="screen" id="screen-speciale">
-<button class="back-speciale" onclick="vai('home')">← Indietro</button>
+<button class="back-speciale" onclick="vai('home',true)">← Indietro</button>
 <div class="kicker">Speciale</div><h2 class="speciale-titolo" id="speciale-titolo"></h2><p class="speciale-meta" id="speciale-meta"></p>
 <div class="list" id="lista-speciale"></div>
 </section>
 
-<section class="screen" id="screen-salvati"><button class="back-speciale" onclick="vai('home')">← Indietro</button><div class="kicker">La tua Edicola</div><h2 class="speciale-titolo">Salvati</h2><p class="speciale-meta">Leggi dopo, sul tuo dispositivo</p><div class="list" id="lista-salvati"></div></section>
+<section class="screen" id="screen-salvati"><button class="back-speciale" onclick="vai('home',true)">← Indietro</button><div class="kicker">La tua Edicola</div><h2 class="speciale-titolo">Salvati</h2><p class="speciale-meta">Leggi dopo, sul tuo dispositivo</p><div class="list" id="lista-salvati"></div></section>
 <section class="screen" id="screen-cerca"><div class="kicker">Cerca</div><div class="lead"><label class="sr-only" for="campo-cerca">Cerca nelle notizie di oggi</label><div id="cerca-chip" class="cerca-chip"></div><input id="campo-cerca" type="search" placeholder="Cerca nelle notizie di oggi" oninput="cercaNotizie(this.value)" style="width:100%;margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--soft);background:var(--paper);color:var(--ink);font-size:16px;font-family:Arial,sans-serif;outline:none"><button id="btn-online" onclick="cercaOnline()" style="width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:var(--red);color:#fff;font-family:Arial,sans-serif;font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Cerca online</button></div><div class="list" id="lista-cerca"></div><h2 id="titolo-feed" style="font-size:22px;margin:22px 0 4px;display:none">Dai giornali, ora</h2><div class="list" id="lista-feed"></div></section>
 <section class="screen" id="screen-articolo">
 <button onclick="tornaIndietro()" style="position:sticky;top:calc(8px + var(--safe-top));z-index:30;border:0;background:rgba(20,20,20,.88);color:#fff;font-family:Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:10px 16px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.25);margin-top:10px">← Indietro</button>
@@ -511,9 +511,9 @@ body.settings-open #settings-sheet{transform:translateY(0)}
  <button class="settings-row" onclick="chiudiImpostazioni();vai('salvati');renderSalvati()"><span><strong>Salvati</strong><small>Le notizie da leggere dopo</small></span><span aria-hidden="true">›</span></button>
  <div class="settings-block"><strong>Aspetto</strong><div class="segmented" role="group" aria-label="Aspetto"><button data-tema-btn="auto" onclick="impostaTema('auto')">Auto</button><button data-tema-btn="light" onclick="impostaTema('light')">Chiaro</button><button data-tema-btn="dark" onclick="impostaTema('dark')">Scuro</button></div></div>
  <div class="settings-block"><strong>Dimensione testo articolo</strong><div class="segmented"><button onclick="cambiaTesto(-1)">A−</button><button onclick="cambiaTesto(1)">A+</button></div></div>
- <p class="settings-version">L’Edicola · Versione 9.3</p>
+ <p class="settings-version">L’Edicola · Versione 9.4</p>
 </section>
-<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 9.3</p></footer>
+<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 9.4</p></footer>
 </main>
 
 <nav>
@@ -526,13 +526,17 @@ body.settings-open #settings-sheet{transform:translateY(0)}
 </nav>
 <script src="config.js"></script>
 <script>
-function vai(id){
+window.__scrollPerSchermo=window.__scrollPerSchermo||{};
+function vai(id,ripristina){
  const prima=document.querySelector('.screen.active');
+ if(prima)window.__scrollPerSchermo[prima.id.replace('screen-','')]=window.scrollY;
  const daArticolo=!!(prima&&prima.id==='screen-articolo'&&id!=='articolo');
  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
  document.getElementById('screen-'+id).classList.add('active');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));
- window.scrollTo(0,0);
+ const yRipristino=ripristina?(window.__scrollPerSchermo[id]||0):0;
+ window.scrollTo(0,yRipristino);
+ if(ripristina)requestAnimationFrame(()=>window.scrollTo(0,yRipristino));
  // Transizione mezzanotte: chi sta leggendo un articolo di ieri non se lo vede
  // strappare; appena torna in lista si ricarica e, se l'edizione di oggi e'
  // pronta, lo switch avviene subito (scroll ripristinato se torna con Indietro).
@@ -558,7 +562,7 @@ function urlSicuro(u){return /^https:\/\//i.test(String(u||''))?String(u):''}
 function letti(){try{return new Set(JSON.parse(localStorage.getItem('edicolaLetti')||'[]'))}catch(e){return new Set()}}
 function salvati(){try{return JSON.parse(localStorage.getItem('edicolaSalvati')||'[]')}catch(e){return[]}}
 function articolo(r,i,pos){const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');const nuova=r.data&&r.data===window.__dataMax&&String(r.data).slice(0,10)===oggiIso;const foto=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');const letto=letti().has(chiaveNotizia(r));return '<article class="'+(letto?'gia-letta':'')+'" tabindex="0" role="button" aria-label="'+esc(r.titolo)+'" onclick="apriArticolo('+i+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();apriArticolo('+i+')}">'+(foto?'<img class="foto" referrerpolicy="no-referrer" loading="'+(pos===0?'eager':'lazy')+'" fetchpriority="'+(pos===0?'high':'low')+'" decoding="async" src="'+esc(fotoLeggera(foto,700))+'" srcset="'+esc(fotoLeggera(foto,400))+' 400w, '+esc(fotoLeggera(foto,700))+' 700w, '+esc(fotoLeggera(foto,1100))+' 1100w" sizes="(max-width:1023px) 100vw, 520px" data-orig="'+esc(foto)+'" alt="'+esc(r.titolo)+'" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.removeAttribute(\'srcset\');this.src=this.dataset.orig}else{this.remove()}">':'')+'<div class="tag">'+esc(r.tag||r.sezione)+(nuova?'<span class="badge">Nuova</span>':'')+(letto?'<span class="badge badge-letto">Letta</span>':'')+'</div><h3>'+esc(r.titolo)+(oraNotizia(r.data)?' <span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</h3><p>'+esc(r.testo)+'</p></article>'}
-function apriArticolo(i){const r=articoli[i];if(!r)return;ultimaSezione=document.querySelector('.screen.active').id.replace('screen-','');window.__scrollSalvato=window.scrollY;
+function apriArticolo(i){const r=articoli[i];if(!r)return;ultimaSezione=document.querySelector('.screen.active').id.replace('screen-','');window.__scrollSalvato=window.scrollY;window.__scrollPerSchermo[ultimaSezione]=window.scrollY;
  const _f=r.immagine||(String(r.icona||'').indexOf('http')===0?r.icona:'');const _fi=document.getElementById('art-foto');_fi.dataset.orig=_f||'';_fi.style.display=_f?'block':'none';if(_f)_fi.src=fotoLeggera(_f);document.getElementById('art-tag').textContent=decodifica(r.tag||r.sezione);
  document.getElementById('art-titolo').textContent=decodifica(r.titolo);
  document.getElementById('art-sommario').textContent=(decodifica(r.approfondimento||'')===decodifica(r.testo))?'':decodifica(r.testo);
@@ -610,7 +614,7 @@ function apriFeed(i){const r=(window.__feedRisultati||[])[i];if(!r)return;ultima
  vai('articolo')}
 function cercaOnline(){const q=document.getElementById('campo-cerca').value;const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const parole=norm(q).split(/\s+/).filter(Boolean);if(!parole.length)return;const btn=document.getElementById('btn-online');btn.textContent='Cerco…';document.getElementById('lista-cerca').innerHTML='';document.getElementById('titolo-feed').style.display='block';document.getElementById('lista-feed').innerHTML='<div class="rotellina"></div>';cercaNeiFeed(parole,norm);setTimeout(()=>{btn.textContent='Cerca online'},2500)}
 function cercaNotizie(q){if(q&&q.length>2){let rec=JSON.parse(localStorage.getItem('edicolaRicerche')||'[]');rec=[q,...rec.filter(x=>x!==q)].slice(0,5);localStorage.setItem('edicolaRicerche',JSON.stringify(rec))}const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const parole=norm(q).split(/\s+/).filter(Boolean);const el=document.getElementById('lista-cerca');if(!parole.length){el.innerHTML='';return}const trovate=articoli.filter(r=>{const testo=norm(r.titolo+' '+r.testo+' '+(r.approfondimento||'')+' '+r.tag);return parole.every(w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)').test(testo))});el.innerHTML=trovate.length?trovate.map(r=>articolo(r,articoli.indexOf(r))).join(''):'<p style="text-align:center;color:var(--muted);font-style:italic;padding:24px 0">Nessuna notizia.</p>';window.__ultimaRicerca={parole:parole,norm:norm};document.getElementById('lista-feed').innerHTML='';document.getElementById('titolo-feed').style.display='none';}
-function tornaIndietro(){window.__ritornoDaArticolo=true;vai(ultimaSezione==='articolo'?'home':ultimaSezione);requestAnimationFrame(()=>window.scrollTo(0,window.__scrollSalvato||0))}
+function tornaIndietro(){window.__ritornoDaArticolo=true;const dest=ultimaSezione==='articolo'?'home':ultimaSezione;window.__scrollPerSchermo[dest]=window.__scrollSalvato||window.__scrollPerSchermo[dest]||0;vai(dest,true)}
 
 function toggleSalva(){const r=window.__articoloCorrente;if(!r)return;let a=salvati();const k=chiaveNotizia(r);a=a.some(x=>chiaveNotizia(x)===k)?a.filter(x=>chiaveNotizia(x)!==k):[r,...a].slice(0,100);localStorage.setItem('edicolaSalvati',JSON.stringify(a));document.getElementById('btn-salva').textContent=a.some(x=>chiaveNotizia(x)===k)?'Salvata ✓':'Salva'}
 function renderSalvati(){const el=document.getElementById('lista-salvati');const a=salvati();el.innerHTML=a.length?a.map(r=>{const i=articoli.findIndex(x=>chiaveNotizia(x)===chiaveNotizia(r));return articolo(i>=0?articoli[i]:r,i>=0?i:articoli.push(r)-1,9)}).join(''):'<p class="vuoto-prodotto">Non hai ancora salvato notizie.<br>Apri un articolo e tocca Salva.</p>'}
@@ -1812,7 +1816,7 @@ let specialiCorrenti=[];
 function apriSpeciale(i){
  const sp=specialiCorrenti[i];if(!sp)return;
  document.getElementById('speciale-titolo').textContent=sp.label;
- document.getElementById('speciale-meta').textContent=sp.stories.length+(sp.stories.length===1?' notizia':' notizie')+' · ultimo aggiornamento ore '+oraNotizia(sp.stories[0].data);
+ document.getElementById('speciale-meta').textContent=sp.stories.length+(sp.stories.length===1?' notizia':' notizie')+' · ultimo aggiornamento '+oraNotizia(sp.stories[0].data);
  document.getElementById('lista-speciale').innerHTML=sp.stories.map((r,pos)=>articolo(r,articoli.indexOf(r),pos)).join('');
  vai('speciale');
 }

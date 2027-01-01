@@ -204,7 +204,7 @@ article h3{font-size:20px;line-height:1.15}
 
 @keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
 
-/* Versione 10.0: edizione desktop professionale, stesso sito e stessi dati.
+/* Versione 10.1: edizione desktop professionale, stesso sito e stessi dati.
    Sotto i 900px resta l'app mobile; da tablet/PC diventa un giornale web
    a tutta larghezza con navigazione superiore, apertura editoriale,
    griglie per tema/sezione e pagina articolo da lettura lunga. */
@@ -288,7 +288,7 @@ article h3{font-size:20px;line-height:1.15}
  #screen-cerca .lead{background:#1c1c1c}
 }
 
-/* Versione 10.0: desktop denso stile Sky TG24, ticker continuo e rail. */
+/* Versione 10.1: desktop denso stile Sky TG24, ticker continuo e rail. */
 .rail-desktop{display:none}
 @media (min-width:1024px){
  .phone{padding-top:70px}
@@ -338,7 +338,7 @@ article h3{font-size:20px;line-height:1.15}
 }
 @media (prefers-reduced-motion:reduce){.ticker-run{animation:none}}
 
-/* Versione 10.0: niente vuoto sotto la lead; In breve sale nella colonna
+/* Versione 10.1: niente vuoto sotto la lead; In breve sale nella colonna
    principale mentre la rail continua a destra. Ticker molto piu' lento. */
 @media (min-width:1024px){
  .ticker-run{animation-duration:120s}
@@ -353,7 +353,7 @@ article h3{font-size:20px;line-height:1.15}
  #screen-home #lista-home{grid-column:1;grid-row:4;grid-template-columns:repeat(2,minmax(0,1fr));align-self:start}
 }
 
-/* Versione 10.0: categorie speciali dinamiche sui temi del momento. */
+/* Versione 10.1: categorie speciali dinamiche sui temi del momento. */
 .speciali-home{margin:24px 0 4px}
 .speciali-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:10px}
 .speciali-head h2{font-size:28px;letter-spacing:-.03em;margin:0}
@@ -382,7 +382,7 @@ article h3{font-size:20px;line-height:1.15}
  .back-speciale{margin-top:6px}
 }
 
-/* Versione 10.0: scorrimento piu' fluido.
+/* Versione 10.1: scorrimento piu' fluido.
    Le card fuori schermo non vengono disegnate finche' non servono;
    niente blur costoso sulla barra mobile; foto con spazio gia' riservato. */
 html{-webkit-text-size-adjust:100%}
@@ -400,11 +400,11 @@ body{overscroll-behavior-y:none}
 .ultime-bar.ticker-fermo .ticker-run{animation-play-state:paused}
 @media (min-width:1024px){nav{backdrop-filter:none;-webkit-backdrop-filter:none}}
 
-/* Versione 10.0: Indietro sempre visibile nella pagina speciale. */
+/* Versione 10.1: Indietro sempre visibile nella pagina speciale. */
 .back-speciale{position:sticky;top:calc(10px + var(--safe-top));z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.28)}
 @media (min-width:1024px){.back-speciale{top:72px}}
 
-/* Versione 10.0: prodotto premium, efficienza e accessibilita'. */
+/* Versione 10.1: prodotto premium, efficienza e accessibilita'. */
 :root{--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--serif:Charter,Georgia,"Times New Roman",serif}
 body{font-family:var(--serif)}button,input{font-family:var(--ui)}
 .top-tools{display:flex;gap:14px}.top-tools button{border:0;background:none;color:var(--red);font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:0;cursor:pointer}
@@ -422,7 +422,7 @@ html[data-tema=dark]{--paper:#121212;--ink:#f2efe9;--muted:#aaa49a;--soft:#30303
 html[data-tema=light]{--paper:#f7f2e7;--ink:#17130c;--muted:#6f675a;--soft:#ddd3c2;--red:#c8102e}html[data-tema=light] body{background:#ece7dd}html[data-tema=light] .phone{background:var(--paper)}html[data-tema=light] .lead,html[data-tema=light] .list article{background:#fff}html[data-tema=light] #art-testo{color:#2b251b!important}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
-/* Versione 10.0: barra superiore pulita, impostazioni e pull-to-refresh essenziale. */
+/* Versione 10.1: barra superiore pulita, impostazioni e pull-to-refresh essenziale. */
 .toprule{align-items:center;min-height:44px;padding:4px 0}
 .top-actions{display:flex;align-items:center;gap:4px;margin-left:auto}
 .icon-btn{width:44px;height:44px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;border-radius:50%;cursor:pointer;font-size:28px;line-height:1}
@@ -450,13 +450,13 @@ body.settings-open #settings-sheet{transform:translateY(0)}
 .settings-version{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 0}
 @media (min-width:1024px){#settings-sheet{left:auto;right:28px;bottom:28px;width:390px;border-radius:24px}.settings-grab{display:none}.toprule{min-height:52px}}
 
-/* Versione 10.0: testo articolo regolabile anche su PC, titolo mai sotto la barra. */
+/* Versione 10.1: testo articolo regolabile anche su PC, titolo mai sotto la barra. */
 #screen-articolo{padding-top:18px}
 #screen-articolo .lead h2{margin-top:14px}
 #art-testo{font-size:var(--art-size,20px)}
 @media (min-width:1024px){#screen-articolo{padding-top:30px}#screen-articolo>button{top:82px!important}}
 
-/* Versione 10.0: partite e calendario in stile testata sportiva.
+/* Versione 10.1: partite e calendario in stile testata sportiva.
    Tabella pulita: competizione, ora, squadre, canale, risultato. */
 .partite{background:var(--paper);border:1px solid var(--soft);border-radius:0;box-shadow:none;padding:0;margin-top:18px;overflow:hidden}
 .partite>.titolo-partite{padding:18px 20px 14px;border-bottom:3px solid var(--ink)}
@@ -492,10 +492,23 @@ body.settings-open #settings-sheet{transform:translateY(0)}
 .sport-tabs button.active{background:var(--red);color:#fff}
 .partite .comp{width:100%;text-align:left;cursor:pointer}
 .partite .comp .freccia{margin-left:auto;color:var(--red);font-weight:900}
+
+/* Versione 10.1: caricamento elegante e regolare, uguale ovunque. */
+#pull-refresh{width:34px;height:34px;top:calc(12px + var(--safe-top));background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.16);transition:opacity .22s ease,transform .22s ease}
+#pull-refresh svg{width:22px;height:22px;transform:none}
+#pull-refresh circle{stroke-width:2.4}
+#pull-refresh .pull-bg{stroke:rgba(127,127,127,.18)}
+#pull-refresh .pull-ring{stroke:var(--red);stroke-dasharray:70 24;stroke-dashoffset:0;opacity:.92}
+#pull-refresh.aggiorna svg{animation:edicola-spin .9s linear infinite}
+#pull-refresh.fatto svg{opacity:1}
+#pull-refresh .pull-check{display:none}
+.rotellina{width:26px;height:26px;border-width:2.4px;border-color:rgba(127,127,127,.20);border-top-color:var(--red);animation:edicola-spin .9s linear infinite}
+@keyframes edicola-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#pull-refresh.aggiorna svg,.rotellina{animation-duration:1.8s}}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite" aria-label="Aggiornamento"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="pull-bg" cx="18" cy="18" r="15"></circle><circle class="pull-ring" cx="18" cy="18" r="15"></circle></svg><span class="pull-check">✓</span><span id="pull-testo" class="sr-only">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><span class="top-actions"><button class="icon-btn" aria-label="Cerca" onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button class="icon-btn" aria-label="Impostazioni" aria-haspopup="dialog" onclick="apriImpostazioni()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.24.72.86 1.3 1.58 1.51.62.18 1.3.05 1.81-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.39.51-.52 1.19-.34 1.81.21.72.79 1.34 1.51 1.58H21a2 2 0 1 1 0 4h-.09c-.72.24-1.3.86-1.51 1.58Z"/></svg></button></span></div>
-<div id="offline-banner" role="status" style="display:none">Sei offline · stai leggendo l’ultima edizione salvata</div><header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 10.0</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<div id="offline-banner" role="status" style="display:none">Sei offline · stai leggendo l’ultima edizione salvata</div><header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 10.1</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 <div class="ultime-bar" id="ultime-bar" aria-label="Ultime notizie"><span class="ultime-label">Ultime notizie</span><div class="ultime-track" id="ultime-track"></div></div>
 
 <section class="screen active" id="screen-home">
@@ -554,9 +567,9 @@ body.settings-open #settings-sheet{transform:translateY(0)}
  <button class="settings-row" onclick="chiudiImpostazioni();vai('salvati');renderSalvati()"><span><strong>Salvati</strong><small>Le notizie da leggere dopo</small></span><span aria-hidden="true">›</span></button>
  <div class="settings-block"><strong>Aspetto</strong><div class="segmented" role="group" aria-label="Aspetto"><button data-tema-btn="auto" onclick="impostaTema('auto')">Auto</button><button data-tema-btn="light" onclick="impostaTema('light')">Chiaro</button><button data-tema-btn="dark" onclick="impostaTema('dark')">Scuro</button></div></div>
  <div class="settings-block"><strong>Dimensione testo articolo</strong><div class="segmented"><button onclick="cambiaTesto(-1)">A−</button><button onclick="cambiaTesto(1)">A+</button></div></div>
- <p class="settings-version">L’Edicola · Versione 10.0</p>
+ <p class="settings-version">L’Edicola · Versione 10.1</p>
 </section>
-<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 10.0</p></footer>
+<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 10.1</p></footer>
 </main>
 
 <nav>

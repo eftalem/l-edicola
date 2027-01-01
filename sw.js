@@ -1,4 +1,4 @@
-const CACHE='edicola-v70';
+const CACHE='edicola-v71';
 const ASSETS=['./','index.html','config.js','manifest.webmanifest','icona-edicola.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(Promise.all([

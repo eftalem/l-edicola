@@ -92,7 +92,7 @@ article h3{font-size:20px;line-height:1.15}
 #pull-refresh{position:fixed;z-index:80;left:50%;top:calc(10px + var(--safe-top));transform:translate(-50%,-64px);display:flex;align-items:center;gap:8px;background:rgba(23,19,12,.92);color:#fff;font-family:Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .18s ease}
 #pull-refresh .freccia{display:inline-block;font-size:16px;line-height:1;color:#fff;transition:transform .15s ease}
 #pull-refresh.pronto .freccia{transform:rotate(180deg)}
-#pull-refresh.aggiorna .freccia{animation:gira .75s linear infinite}
+#pull-refresh.aggiorna .freccia{animation:gira 1.9s linear infinite}
 .phone.pull-attivo{transition:none;will-change:transform}
 .phone.pull-ritorno{transition:transform .28s cubic-bezier(.2,.8,.25,1)}
 .partite .gara{display:grid;grid-template-columns:48px 1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--soft);align-items:baseline}
@@ -179,8 +179,8 @@ article h3{font-size:20px;line-height:1.15}
 @media (max-width:380px){.partite{padding:14px}.partite .giocatore .cognome{font-size:11px}.partite .giocatore .cognome.lungo{font-size:10px}.partite .eventi ul{font-size:12.5px}.partite .marcatori ul{font-size:13px}}
 .diretta-home{margin-top:14px;padding:14px 16px 8px}
 .diretta-home h3{font-size:18px;display:flex;align-items:center;gap:8px}
-.diretta-home .punto-live{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;animation:pulsaLive 1.6s ease-in-out infinite}
-@keyframes pulsaLive{0%,100%{opacity:1}50%{opacity:.35}}
+.diretta-home .punto-live{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;box-shadow:0 0 4px rgba(200,16,46,.30);animation:pulsaLive 2.6s ease-in-out infinite}
+@keyframes pulsaLive{0%,100%{opacity:.82;box-shadow:0 0 3px rgba(200,16,46,.20)}50%{opacity:1;box-shadow:0 0 7px rgba(200,16,46,.42)}}
 .diretta-home .gara{grid-template-columns:1fr auto;padding:8px 0}
 .partite button.comp{width:100%;border:0;border-left:5px solid var(--red);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:Arial,sans-serif}
 .partite .comp .nome-comp{flex:1}
@@ -202,7 +202,7 @@ article h3{font-size:20px;line-height:1.15}
 .partite .classifica-nota{font-size:13.5px;color:var(--muted);font-style:italic;padding:10px;margin:0}
 @media (prefers-color-scheme:dark){.partite{background:#1c1c1c}.partite .comp{background:#2b2b2b;color:#fff}.partite .comp .logo-comp{background:#fff;border-color:#444}.partite .giorno-giornata{background:#262626}}
 
-@keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}.rotellina{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--red);border-radius:50%;margin:28px auto 10px;animation:gira 1.9s linear infinite}
 
 /* Versione 11.2: edizione desktop professionale, stesso sito e stessi dati.
    Sotto i 900px resta l'app mobile; da tablet/PC diventa un giornale web
@@ -313,7 +313,7 @@ article h3{font-size:20px;line-height:1.15}
  .rail-desktop{display:grid;gap:18px;grid-column:2;position:sticky;top:76px}
  .rail-box{background:#fff;border:1px solid var(--soft);border-top:4px solid var(--ink);padding:18px}
  .rail-box h3{font-family:Arial,sans-serif;font-size:13px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;margin:0 0 14px;display:flex;align-items:center;gap:8px}
- .rail-dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulsaLive 1.6s ease-in-out infinite}
+ .rail-dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 4px rgba(200,16,46,.30);animation:pulsaLive 2.6s ease-in-out infinite}
  .rail-item{display:grid;grid-template-columns:48px 1fr;gap:12px;width:100%;border:0;border-top:1px solid var(--soft);background:none;color:var(--ink);text-align:left;padding:12px 0;cursor:pointer}
  .rail-item:first-child{border-top:0;padding-top:0}.rail-item:hover strong{color:var(--red)}
  .rail-ora{font-family:Arial,sans-serif;font-size:13px;font-weight:900;color:var(--red)}
@@ -499,16 +499,16 @@ body.settings-open #settings-sheet{transform:translateY(0)}
 #pull-refresh circle{stroke-width:2.4}
 #pull-refresh .pull-bg{stroke:rgba(127,127,127,.18)}
 #pull-refresh .pull-ring{stroke:var(--red);stroke-dasharray:70 24;stroke-dashoffset:0;opacity:.92}
-#pull-refresh.aggiorna svg{animation:edicola-spin .9s linear infinite}
+#pull-refresh.aggiorna svg{animation:edicola-spin 1.9s linear infinite}
 #pull-refresh.fatto svg{opacity:1}
 #pull-refresh .pull-check{display:none}
-.rotellina{width:26px;height:26px;border-width:2.4px;border-color:rgba(127,127,127,.20);border-top-color:var(--red);animation:edicola-spin .9s linear infinite}
+.rotellina{width:26px;height:26px;border-width:2.4px;border-color:rgba(127,127,127,.20);border-top-color:var(--red);animation:edicola-spin 1.9s linear infinite}
 @keyframes edicola-spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#pull-refresh.aggiorna svg,.rotellina{animation-duration:1.8s}}
+@media (prefers-reduced-motion:reduce){#pull-refresh.aggiorna svg,.rotellina{animation-duration:1.9s}}
 
 #pull-refresh svg{transform-origin:50% 50%;will-change:transform}
-#pull-refresh.aggiorna svg{animation:edicola-spin 1.6s linear infinite !important}
-.rotellina{animation:edicola-spin 1.6s linear infinite !important;transform-origin:50% 50%}
+#pull-refresh.aggiorna svg{animation:edicola-spin 1.9s linear infinite !important}
+.rotellina{animation:edicola-spin 1.9s linear infinite !important;transform-origin:50% 50%}
 
 #art-foto{width:calc(100% + 36px)!important;height:auto!important;max-height:72vh;object-fit:contain!important;object-position:center;background:#111}
 .lead .foto-lead{object-position:center 30%}
@@ -582,7 +582,7 @@ body.settings-open #settings-sheet{transform:translateY(0)}
 .partite .panchina-lista .nome-panchina{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
 .partite .panchina-lista .badge-elenco{margin-left:auto;flex:none;justify-content:flex-end;min-width:30px}
 .icon-btn.aggiornando{opacity:.65;pointer-events:none}
-.icon-btn.aggiornando svg{animation:edicola-spin .8s linear infinite}
+.icon-btn.aggiornando svg{animation:edicola-spin 1.9s linear infinite;transform-origin:50% 50%}
 
 /* Versione 11.5: Prima pagina Top 10 (Matteo: top10 + categorie senza
    ripeterle). Diretta live sopra, poi "Le 10 notizie piu' importanti":
@@ -683,10 +683,13 @@ html[data-tema=dark] .top10-head h2{color:var(--ink)}
  #screen-home .ieri-home{grid-column:1;grid-row:11}
  .rail-desktop{grid-row:2/12!important}
 }
+/* Versione 11.9: lucina live come LED rosso delicato e rotella aggiorna
+   elegante e calma, un giro ogni 1.9s (Matteo 02/01/2027). */
+@media (prefers-reduced-motion:reduce){.diretta-home .punto-live,.rail-dot{animation:none!important;opacity:1}.icon-btn.aggiornando svg,#pull-refresh.aggiorna svg,.rotellina{animation:none!important}}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite" aria-label="Aggiornamento"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="pull-bg" cx="18" cy="18" r="15"></circle><circle class="pull-ring" cx="18" cy="18" r="15"></circle></svg><span class="pull-check">✓</span><span id="pull-testo" class="sr-only">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><span class="top-actions"><button class="icon-btn" id="aggiorna-app" aria-label="Aggiorna app" title="Aggiorna app" onclick="aggiornaAppOra(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button><button class="icon-btn" aria-label="Cerca" onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button class="icon-btn" aria-label="Impostazioni" aria-haspopup="dialog" onclick="apriImpostazioni()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.24.72.86 1.3 1.58 1.51.62.18 1.3.05 1.81-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.39.51-.52 1.19-.34 1.81.21.72.79 1.34 1.51 1.58H21a2 2 0 1 1 0 4h-.09c-.72.24-1.3.86-1.51 1.58Z"/></svg></button></span></div>
-<div id="offline-banner" role="status" style="display:none">Sei offline · stai leggendo l’ultima edizione salvata</div><header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 11.8</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<div id="offline-banner" role="status" style="display:none">Sei offline · stai leggendo l’ultima edizione salvata</div><header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 11.9</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 <div class="ultime-bar" id="ultime-bar" aria-label="Altre notizie"><span class="ultime-label">Altre notizie</span><div class="ultime-track" id="ultime-track"></div></div>
 
 <section class="screen active" id="screen-home">
@@ -748,9 +751,9 @@ html[data-tema=dark] .top10-head h2{color:var(--ink)}
  <button class="settings-row" onclick="chiudiImpostazioni();vai('salvati');renderSalvati()"><span><strong>Salvati</strong><small>Le notizie da leggere dopo</small></span><span aria-hidden="true">›</span></button>
  <div class="settings-block"><strong>Aspetto</strong><div class="segmented" role="group" aria-label="Aspetto"><button data-tema-btn="auto" onclick="impostaTema('auto')">Auto</button><button data-tema-btn="light" onclick="impostaTema('light')">Chiaro</button><button data-tema-btn="dark" onclick="impostaTema('dark')">Scuro</button></div></div>
  <div class="settings-block"><strong>Dimensione testo articolo</strong><div class="segmented"><button onclick="cambiaTesto(-1)">A−</button><button onclick="cambiaTesto(1)">A+</button></div></div>
- <p class="settings-version">L’Edicola · Versione 11.8</p>
+ <p class="settings-version">L’Edicola · Versione 11.9</p>
 </section>
-<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 11.8</p></footer>
+<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 11.9</p></footer>
 </main>
 
 <nav>

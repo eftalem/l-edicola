@@ -586,7 +586,7 @@ body.settings-open #settings-sheet{transform:translateY(0)}
 
 /* Versione 11.5: Prima pagina Top 10 (Matteo: top10 + categorie senza
    ripeterle). Diretta live sopra, poi "Le 10 notizie piu' importanti":
-   #1 lead grande, #2-10 card numerate con foto/testata/ora/tema, sotto
+   #1 lead grande, altre card senza numerazione visibile con foto/testata/ora/tema, sotto
    Politica/Cultura/Altro senza le storie gia' in Top 10. Nessun doppione
    visibile in home (anche ticker e rail desktop escludono le storie
    gia' mostrate nella colonna principale). */
@@ -594,13 +594,11 @@ body.settings-open #settings-sheet{transform:translateY(0)}
 .top10-head h2{font-size:27px;line-height:1.05;letter-spacing:-.03em;margin:0;color:var(--ink)}
 .top10-head span{font-family:var(--ui);font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--red);white-space:nowrap}
 #screen-home .lead{position:relative}
-.top-rank-lead{position:absolute;top:14px;left:14px;z-index:3;background:var(--red);color:#fff;font-family:var(--ui);font-size:15px;font-weight:900;letter-spacing:.02em;padding:7px 13px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
-#screen-home .lead.senza-foto{padding-top:58px}
+#screen-home .lead.senza-foto{padding-top:18px}
 .top10-lista{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
-.top-card{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:13px;align-items:start;background:rgba(127,127,127,.07);border:1px solid var(--soft);border-radius:18px;padding:15px;cursor:pointer;overflow:hidden}
+.top-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:13px;align-items:start;background:rgba(127,127,127,.07);border:1px solid var(--soft);border-radius:18px;padding:15px;cursor:pointer;overflow:hidden}
 .top-card:active{opacity:.65}
 .top-card:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.top-num{font-size:36px;line-height:.95;font-weight:900;letter-spacing:-.04em;color:var(--red);text-align:center;padding-top:1px;font-variant-numeric:tabular-nums}
 .top-body{min-width:0}
 .top-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:5px}
 .top-meta .tag{min-width:0;overflow-wrap:anywhere}
@@ -608,12 +606,11 @@ body.settings-open #settings-sheet{transform:translateY(0)}
 .top-card h3{font-size:19px;line-height:1.16;margin:0 0 6px}
 .top-card p{font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .top-foto{width:94px;height:94px;object-fit:cover;object-position:center 30%;border-radius:13px;display:block;background:#222}
-@media(max-width:380px){.top-card{grid-template-columns:38px minmax(0,1fr) auto;gap:10px;padding:13px}.top-num{font-size:31px}.top-foto{width:76px;height:76px}.top-card h3{font-size:17.5px}}
+@media(max-width:380px){.top-card{gap:10px;padding:13px}.top-foto{width:76px;height:76px}.top-card h3{font-size:17.5px}}
 @media(min-width:760px){
  .top10-lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
  .top-card{display:flex;flex-direction:column;padding:0;gap:0}
  .top-foto{order:-1;width:100%;height:178px;border-radius:0}
- .top-num{position:absolute;top:12px;left:12px;z-index:2;background:var(--red);color:#fff;font-family:var(--ui);font-size:15px;padding:6px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
  .top-body{padding:16px 17px 18px;width:100%}
  .top-card h3{font-size:21px}
  .top10-head h2{font-size:32px}
@@ -624,7 +621,7 @@ body.settings-open #settings-sheet{transform:translateY(0)}
  #screen-home .top10-head{grid-column:1;grid-row:2;margin-top:2px}
  #screen-home .top10-head h2{font-size:38px}
  #screen-home .lead{grid-column:1;grid-row:3!important;margin-top:22px}
- #screen-home .lead.senza-foto{padding-top:52px}
+ #screen-home .lead.senza-foto{padding-top:18px}
  #screen-home .top10-lista{grid-column:1;grid-row:4;margin-top:24px}
  #screen-home .speciali-home{grid-column:1;grid-row:5!important}
  #screen-home .titolo-in-breve{grid-column:1;grid-row:6!important}
@@ -644,7 +641,7 @@ html[data-tema=dark] .top10-head h2{color:var(--ink)}
  html[data-tema=light] .rail-box{background:#fff}
  html[data-tema=light] #screen-home .lead p{color:#333}
 }
-/* Versione 11.6: ieri visibile fino alle 08:30 (Matteo 02/01/2027).
+/* Versione 11.7: ieri visibile fino alle 08:30 (Matteo 02/01/2027).
    Oggi in alto, poi "Edizione di ieri" etichettata senza doppioni home;
    sezioni oggi prima e ieri sotto divider. Dopo 08:30 solo oggi se pronta. */
 .ieri-home{margin-top:42px;border-top:6px solid var(--red);padding-top:8px}
@@ -663,13 +660,13 @@ html[data-tema=dark] .top10-head h2{color:var(--ink)}
 </style></head>
 <body><div id="pull-refresh" aria-live="polite" aria-label="Aggiornamento"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="pull-bg" cx="18" cy="18" r="15"></circle><circle class="pull-ring" cx="18" cy="18" r="15"></circle></svg><span class="pull-check">✓</span><span id="pull-testo" class="sr-only">Tira per aggiornare</span></div><main class="phone">
 <div class="toprule"><span id="data"></span><span class="top-actions"><button class="icon-btn" id="aggiorna-app" aria-label="Aggiorna app" title="Aggiorna app" onclick="aggiornaAppOra(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button><button class="icon-btn" aria-label="Cerca" onclick="vai('cerca');setTimeout(()=>document.getElementById('campo-cerca').focus(),50)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button class="icon-btn" aria-label="Impostazioni" aria-haspopup="dialog" onclick="apriImpostazioni()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.24.72.86 1.3 1.58 1.51.62.18 1.3.05 1.81-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.39.51-.52 1.19-.34 1.81.21.72.79 1.34 1.51 1.58H21a2 2 0 1 1 0 4h-.09c-.72.24-1.3.86-1.51 1.58Z"/></svg></button></span></div>
-<div id="offline-banner" role="status" style="display:none">Sei offline · stai leggendo l’ultima edizione salvata</div><header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 11.6</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
+<div id="offline-banner" role="status" style="display:none">Sei offline · stai leggendo l’ultima edizione salvata</div><header class="masthead"><h1>L'Edicola</h1><p id="versione-app" style="font-family:Arial,sans-serif;font-style:normal;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:6px">Versione 11.7</p><p id="etichetta-edizione" style="display:none;font-family:Arial,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px">Edizione di ieri · aggiornamento in corso</p></header>
 <div class="ultime-bar" id="ultime-bar" aria-label="Ultime notizie"><span class="ultime-label">Ultime notizie</span><div class="ultime-track" id="ultime-track"></div></div>
 
 <section class="screen active" id="screen-home">
 <div class="partite diretta-home" id="diretta-home" style="display:none"></div>
-<div class="top10-head" id="top10-head"><h2 id="top10-titolo">Le 10 notizie più importanti</h2><span>Prima pagina</span></div><div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><div class="top-rank-lead" id="lead-rank" aria-label="Notizia numero 1">#1</div><img class="foto-lead" id="lead-foto" alt="" referrerpolicy="no-referrer" style="display:none" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{this.style.display='none'}"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">…</h2><p id="lead-text"></p><div class="byline" id="lead-ora"></div></div>
-<div class="top10-lista" id="lista-top10" aria-label="Notizie dalla seconda alla decima"></div>
+<div class="top10-head" id="top10-head"><h2 id="top10-titolo">Le 10 notizie più importanti</h2><span>Prima pagina</span></div><div class="lead" id="lead-box" style="cursor:pointer" onclick="if(window.__leadIndex!=null)apriArticolo(window.__leadIndex)"><img class="foto-lead" id="lead-foto" alt="" referrerpolicy="no-referrer" style="display:none" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig}else{this.style.display='none'}"><div class="kicker" id="lead-kicker">Prima pagina</div><h2 id="lead-title">…</h2><p id="lead-text"></p><div class="byline" id="lead-ora"></div></div>
+<div class="top10-lista" id="lista-top10" aria-label="Altre notizie più importanti"></div>
 <aside class="rail-desktop" aria-label="Ultime notizie e temi">
  <section class="rail-box rail-live" id="rail-live-box"><h3><span class="rail-dot"></span>Ultime notizie</h3><div id="rail-ultime"></div></section>
  <section class="rail-box rail-speciali"><h3>Temi caldi ora</h3><div id="rail-speciali"></div></section>
@@ -724,9 +721,9 @@ html[data-tema=dark] .top10-head h2{color:var(--ink)}
  <button class="settings-row" onclick="chiudiImpostazioni();vai('salvati');renderSalvati()"><span><strong>Salvati</strong><small>Le notizie da leggere dopo</small></span><span aria-hidden="true">›</span></button>
  <div class="settings-block"><strong>Aspetto</strong><div class="segmented" role="group" aria-label="Aspetto"><button data-tema-btn="auto" onclick="impostaTema('auto')">Auto</button><button data-tema-btn="light" onclick="impostaTema('light')">Chiaro</button><button data-tema-btn="dark" onclick="impostaTema('dark')">Scuro</button></div></div>
  <div class="settings-block"><strong>Dimensione testo articolo</strong><div class="segmented"><button onclick="cambiaTesto(-1)">A−</button><button onclick="cambiaTesto(1)">A+</button></div></div>
- <p class="settings-version">L’Edicola · Versione 11.6</p>
+ <p class="settings-version">L’Edicola · Versione 11.7</p>
 </section>
-<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 11.6</p></footer>
+<footer class="footer-desktop"><div class="footer-brand">L’Edicola</div><div class="footer-links"><button onclick="vai('home')">Prima pagina</button><button onclick="vai('news')">Cronaca</button><button onclick="vai('sport')">Sport</button><button onclick="vai('roma')">Roma</button><button onclick="vai('cerca')">Cerca</button></div><p>Edizione aggiornata durante la giornata · Versione 11.7</p></footer>
 </main>
 
 <nav>
@@ -2243,8 +2240,7 @@ function articoloTop10(voce,indice){
  const oggi=new Date();const oggiIso=oggi.getFullYear()+'-'+String(oggi.getMonth()+1).padStart(2,'0')+'-'+String(oggi.getDate()).padStart(2,'0');
  const nuova=r.data&&r.data===window.__dataMax&&String(r.data).slice(0,10)===oggiIso;
  const letto=letti().has(voce.entry.chiave);
- return '<article class="top-card'+(letto?' gia-letta':'')+'" tabindex="0" role="button" aria-label="'+esc(voce.rank+'. '+r.titolo)+'" onclick="apriArticolo('+indice+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();apriArticolo('+indice+')}">'
-  +'<div class="top-num" aria-hidden="true">'+voce.rank+'</div>'
+ return '<article class="top-card'+(letto?' gia-letta':'')+'" tabindex="0" role="button" aria-label="'+esc(r.titolo)+'" onclick="apriArticolo('+indice+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();apriArticolo('+indice+')}">'
   +'<div class="top-body"><div class="top-meta"><span class="tag">'+esc(voce.entry.tema)+' · '+esc(r.tag||r.sezione)+(nuova?'<span class="badge">Nuova</span>':'')+(letto?'<span class="badge badge-letto">Letta</span>':'')+'</span> '+(oraNotizia(r.data)?'<span class="ora">'+esc(oraNotizia(r.data))+'</span>':'')+'</div>'
   +'<h3>'+esc(r.titolo)+'</h3><p>'+esc(r.testo)+'</p></div>'
   +(foto?'<img class="top-foto" referrerpolicy="no-referrer" loading="lazy" decoding="async" src="'+esc(fotoLeggera(foto,700))+'" srcset="'+esc(fotoLeggera(foto,400))+' 400w, '+esc(fotoLeggera(foto,700))+' 700w" sizes="(max-width:759px) 94px, 520px" data-orig="'+esc(foto)+'" alt="'+esc(r.titolo)+'" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.removeAttribute(\'srcset\');this.src=this.dataset.orig}else{this.remove()}">':'')
@@ -2379,7 +2375,7 @@ function renderDati(dati){
   if(byIeri&&byIeri[sec].length)html+='<div class="divider-ieri" role="separator">Edizione di ieri</div>'+byIeri[sec].map((r,pos)=>articolo(r,rows.indexOf(r),pos+1)).join('');
   el.innerHTML=html;
  });
- // Edizione di ieri in Prima pagina: Top 10 di ieri numerata, poi categorie
+ // Edizione di ieri in Prima pagina: Top 10 di ieri senza numerazione visibile, poi categorie
  // Politica/Cultura/Altro di ieri senza ripetere la sua Top 10.
  const ieriHome=document.getElementById('ieri-home');
  if(ieriHome){
